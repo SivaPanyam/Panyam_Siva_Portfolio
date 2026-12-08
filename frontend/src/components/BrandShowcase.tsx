@@ -100,7 +100,7 @@ export const BrandShowcase: React.FC = () => {
         <div>
           <h3 className="text-white font-black uppercase text-sm tracking-widest flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-white rounded-full animate-ping shrink-0" />
-            Sivapanyam.dev // Brand Identity System
+            panyam-siva-portfolio.vercel.app // Design System
           </h3>
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">Autonomous Design Pipeline v1.0.0</p>
         </div>
@@ -286,9 +286,8 @@ export const BrandShowcase: React.FC = () => {
                       logoTheme === 'dev' ? 'dev-mode' : ''
                     }`}
                     style={{
-                      // Manipulate rotate cycles externally if speed !== 1
                       animationDuration: `${30 / Math.max(rotationSpeed, 0.01)}s`
-                    } as any}
+                    } as React.CSSProperties}
                   />
                 </div>
 
@@ -297,7 +296,7 @@ export const BrandShowcase: React.FC = () => {
                   BOUNDS: {logoVariant === 'full' ? `${logoSize * 4}x${logoSize}px` : `${logoSize}x${logoSize}px`}
                 </div>
                 <div className="absolute bottom-4 right-4 text-[8px] uppercase tracking-widest opacity-60">
-                  GATEWAY: Banglore Node Resolved
+                  GATEWAY: Bengaluru Node Resolved
                 </div>
               </div>
             </motion.div>
@@ -313,12 +312,14 @@ export const BrandShowcase: React.FC = () => {
               className="space-y-6"
             >
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { key: 'icon', name: 'logo-icon.svg', desc: 'Core Neural Lattice Symbol', size: 512, code: SVGS.icon },
-                  { key: 'full', name: 'logo-full.svg', desc: 'Typographic Brand Lockup', size: '1200x300', code: SVGS.full },
-                  { key: 'blueprint', name: 'logo-blueprint.svg', desc: 'Technical Engineering Blueprint', size: 512, code: SVGS.blueprint },
-                  { key: 'favicon', name: 'favicon.svg', desc: 'Simplified High-Contrast Favicon', size: 64, code: SVGS.favicon }
-                ].map((asset) => (
+                {(
+                  [
+                    { key: 'icon', name: 'logo-icon.svg', desc: 'Core Neural Lattice Symbol', size: 512, code: SVGS.icon },
+                    { key: 'full', name: 'logo-full.svg', desc: 'Typographic Brand Lockup', size: '1200x300', code: SVGS.full },
+                    { key: 'blueprint', name: 'logo-blueprint.svg', desc: 'Technical Engineering Blueprint', size: 512, code: SVGS.blueprint },
+                    { key: 'favicon', name: 'favicon.svg', desc: 'Simplified High-Contrast Favicon', size: 64, code: SVGS.favicon }
+                  ] as const
+                ).map((asset) => (
                   <div key={asset.key} className="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex flex-col justify-between gap-4">
                     <div className="flex justify-between items-center">
                       <span className="text-[9px] text-zinc-500 uppercase">{asset.desc}</span>
@@ -329,7 +330,7 @@ export const BrandShowcase: React.FC = () => {
                     <div className="h-32 bg-zinc-900/30 border border-zinc-900 rounded-lg flex items-center justify-center p-3 text-white overflow-hidden relative">
                       <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:10px_10px]" />
                       <div className="w-full h-full max-w-[100px] flex items-center justify-center">
-                        <Logo variant={asset.key as any} size={64} animated={false} interactive={false} />
+                        <Logo variant={asset.key === 'favicon' ? 'icon' : asset.key} size={64} animated={false} interactive={false} />
                       </div>
                     </div>
 
@@ -490,7 +491,7 @@ export const BrandShowcase: React.FC = () => {
                     className="block text-zinc-400 select-text leading-relaxed border border-zinc-900 p-3 rounded bg-zinc-950"
                     style={{ fontSize: `${13 * fontScale}px` }}
                   >
-                    const nodeInstance = new CoreLattice('Bangalore');<br/>
+                    const nodeInstance = new CoreLattice('Bengaluru');<br/>
                     await nodeInstance.synchronize(AuthMethod.Synapse);
                   </code>
                 </div>

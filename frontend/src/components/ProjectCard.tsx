@@ -1,10 +1,21 @@
 // frontend/src/components/ProjectCard.tsx
 import { useRef } from 'react';
 import type { MouseEvent } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { 
-  Music, BookOpen, Terminal as TermIcon, Target, Utensils, 
-  Leaf, Sparkles, BarChart2, Wallet, ArrowUpRight, Cpu 
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import {
+  BookOpen,
+  Terminal as TermIcon,
+  Target,
+  Leaf,
+  Sparkles,
+  BarChart2,
+  Cpu,
+  Shield,
+  ShieldAlert,
+  Database,
+  ExternalLink,
+  GitBranch,
+  FileText
 } from 'lucide-react';
 import type { ProjectData } from '../utils/projectData';
 import { transitions } from '../utils/motion';
@@ -14,233 +25,294 @@ interface CardProps {
   onClick: () => void;
 }
 
-// Icon Resolver map
-const iconMap: Record<string, React.ComponentType<any>> = {
-  Music,
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   BookOpen,
   Terminal: TermIcon,
   Target,
-  Utensils,
   Leaf,
   Sparkles,
   BarChart2,
-  Wallet,
+  Cpu,
+  Shield,
+  ShieldAlert,
+  Database
 };
 
-// Map themes to Tailwind classes
-const themeStyles: Record<string, {
-  border: string;
-  glow: string;
-  badge: string;
-  pillBg: string;
-  pillText: string;
-  text: string;
-  accent: string;
-  brackets: string;
-}> = {
+const themeStyles: Record<
+  string,
+  {
+    border: string;
+    glow: string;
+    badge: string;
+    iconRing: string;
+    resultBox: string;
+    pillBg: string;
+    pillText: string;
+    text: string;
+    accent: string;
+  }
+> = {
   amber: {
     border: 'hover:border-amber-500/50',
     glow: 'glow-amber',
-    badge: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    pillBg: 'bg-amber-950/20 border-amber-900/30 hover:border-amber-500/40',
-    pillText: 'text-amber-400/80 hover:text-white',
+    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    iconRing: 'border-amber-500/30',
+    resultBox: 'border-amber-500/25 bg-amber-950/20 text-amber-200',
+    pillBg: 'bg-amber-950/25 border-amber-900/40',
+    pillText: 'text-amber-300',
     text: 'text-amber-400',
-    accent: '#f59e0b',
-    brackets: 'border-zinc-800 group-hover:border-amber-500/60',
+    accent: '#f59e0b'
   },
   emerald: {
     border: 'hover:border-emerald-500/50',
     glow: 'glow-emerald',
-    badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    pillBg: 'bg-emerald-950/20 border-emerald-900/30 hover:border-emerald-500/40',
-    pillText: 'text-emerald-400/80 hover:text-white',
+    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    iconRing: 'border-emerald-500/30',
+    resultBox: 'border-emerald-500/25 bg-emerald-950/20 text-emerald-200',
+    pillBg: 'bg-emerald-950/25 border-emerald-900/40',
+    pillText: 'text-emerald-300',
     text: 'text-emerald-400',
-    accent: '#10b981',
-    brackets: 'border-zinc-800 group-hover:border-emerald-500/60',
+    accent: '#10b981'
   },
   cyan: {
     border: 'hover:border-cyan-500/50',
     glow: 'glow-cyan',
-    badge: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
-    pillBg: 'bg-cyan-950/20 border-cyan-900/30 hover:border-cyan-500/40',
-    pillText: 'text-cyan-400/80 hover:text-white',
+    badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+    iconRing: 'border-cyan-500/30',
+    resultBox: 'border-cyan-500/25 bg-cyan-950/20 text-cyan-200',
+    pillBg: 'bg-cyan-950/25 border-cyan-900/40',
+    pillText: 'text-cyan-300',
     text: 'text-cyan-400',
-    accent: '#06b6d4',
-    brackets: 'border-zinc-800 group-hover:border-cyan-500/60',
+    accent: '#06b6d4'
   },
   violet: {
     border: 'hover:border-violet-500/50',
     glow: 'glow-violet',
-    badge: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
-    pillBg: 'bg-violet-950/20 border-violet-900/30 hover:border-violet-500/40',
-    pillText: 'text-violet-400/80 hover:text-white',
+    badge: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+    iconRing: 'border-violet-500/30',
+    resultBox: 'border-violet-500/25 bg-violet-950/20 text-violet-200',
+    pillBg: 'bg-violet-950/25 border-violet-900/40',
+    pillText: 'text-violet-300',
     text: 'text-violet-400',
-    accent: '#8b5cf6',
-    brackets: 'border-zinc-800 group-hover:border-violet-500/60',
+    accent: '#8b5cf6'
   },
   rose: {
     border: 'hover:border-rose-500/50',
     glow: 'glow-rose',
-    badge: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
-    pillBg: 'bg-rose-950/20 border-rose-900/30 hover:border-rose-500/40',
-    pillText: 'text-rose-400/80 hover:text-white',
+    badge: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+    iconRing: 'border-rose-500/30',
+    resultBox: 'border-rose-500/25 bg-rose-950/20 text-rose-200',
+    pillBg: 'bg-rose-950/25 border-rose-900/40',
+    pillText: 'text-rose-300',
     text: 'text-rose-400',
-    accent: '#f43f5e',
-    brackets: 'border-zinc-800 group-hover:border-rose-500/60',
-  },
+    accent: '#f43f5e'
+  }
 };
 
+function CaptionComparisonPreview() {
+  return (
+    <div
+      className="mb-4 p-3 rounded-xl border border-violet-500/20 bg-zinc-950/80 font-mono text-xs"
+      aria-label="Flickr8k BLEU-4 comparison preview"
+    >
+      <div className="flex items-center justify-between text-zinc-300 mb-2">
+        <span className="font-semibold">Flickr8k BLEU-4</span>
+        <span className="text-violet-300 font-bold">17.47 → 22.17</span>
+      </div>
+      <svg viewBox="0 0 240 54" className="w-full h-12" role="img" aria-label="Bar chart comparing CNN-LSTM 17.47 to ViT 22.17">
+        <text x="2" y="16" fill="#a1a1aa" fontSize="10" fontFamily="monospace">
+          CNN-LSTM
+        </text>
+        <rect x="74" y="6" width="96" height="12" rx="3" fill="#3f3f46" />
+        <text x="176" y="16" fill="#d4d4d8" fontSize="10" fontFamily="monospace">
+          17.47
+        </text>
+
+        <text x="2" y="42" fill="#ddd6fe" fontSize="10" fontFamily="monospace">
+          ViT + Attn
+        </text>
+        <rect x="74" y="32" width="124" height="12" rx="3" fill="#8b5cf6" />
+        <text x="204" y="42" fill="#ddd6fe" fontSize="10" fontFamily="monospace" fontWeight="bold">
+          22.17
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+function GitDagPreview() {
+  return (
+    <div
+      className="mb-4 p-3 rounded-xl border border-rose-500/20 bg-zinc-950/80 font-mono text-xs"
+      aria-label="In-browser commit DAG visualizer preview"
+    >
+      <div className="flex items-center justify-between text-zinc-300 mb-2">
+        <span className="font-semibold">Commit DAG &amp; Reflog</span>
+        <span className="text-rose-300 font-bold">14 Scenarios</span>
+      </div>
+      <svg viewBox="0 0 240 48" className="w-full h-11" role="img" aria-label="Git commit DAG branch and recovery graph">
+        <line x1="20" y1="24" x2="100" y2="24" stroke="#71717a" strokeWidth="2" />
+        <line x1="100" y1="24" x2="155" y2="12" stroke="#f43f5e" strokeWidth="2" />
+        <line x1="155" y1="12" x2="215" y2="12" stroke="#f43f5e" strokeWidth="2" strokeDasharray="3 3" />
+        <line x1="100" y1="24" x2="165" y2="36" stroke="#10b981" strokeWidth="2" />
+        <circle cx="20" cy="24" r="5" fill="#e4e4e7" />
+        <circle cx="60" cy="24" r="5" fill="#e4e4e7" />
+        <circle cx="100" cy="24" r="5" fill="#e4e4e7" />
+        <circle cx="155" cy="12" r="5" fill="#f43f5e" />
+        <circle cx="215" cy="12" r="5" fill="#fb7185" />
+        <circle cx="165" cy="36" r="5" fill="#10b981" />
+        <text x="175" y="40" fill="#6ee7b7" fontSize="9" fontFamily="monospace">
+          HEAD@&#123;1&#125;
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 export default function ProjectCard({ project, onClick }: CardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  
-  const getLabBadgeText = (id: string) => {
-    switch (id) {
-      case 'aegis': return '⚡ CLEAN ARCHITECTURE // MULTI-AGENT OS';
-      case 'agricast': return '📊 TIME-SERIES ML // 500+ MANDIS';
-      case 'gitops': return '🛡️ FDE WAR ROOM // PRODUCTION INCIDENT';
-      case 'gradient': return '📐 LOSS SURFACE // OPTIMIZER LAB';
-      default: return '🧪 EXPERIMENTAL BUILD';
-    }
-  };
-  
-  // Motion values to track absolute mouse coordinate displacements
+  const cardRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-
-  // Spotlight Coordinates
   const spotlightX = useMotionValue(0);
   const spotlightY = useMotionValue(0);
 
-  // Smooth springs to filter rapid coordinate spikes
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [10, -10]), transitions.springHover);
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-10, 10]), transitions.springHover);
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), transitions.springHover);
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), transitions.springHover);
+
+  const spotlightBackground = useTransform(
+    [spotlightX, spotlightY],
+    ([latestX, latestY]) =>
+      `radial-gradient(450px circle at ${latestX}px ${latestY}px, ${(themeStyles[project.themeColor] || themeStyles.cyan).accent}15, transparent 80%)`
+  );
 
   const style = themeStyles[project.themeColor] || themeStyles.cyan;
   const Icon = iconMap[project.iconName] || Cpu;
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const card = cardRef.current;
-    const rect = card.getBoundingClientRect();
-    
-    // Relative coordinates between 0 and width
+  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
+    if (shouldReduceMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
     const relativeX = e.clientX - rect.left;
     const relativeY = e.clientY - rect.top;
 
-    // Normalize coordinates to a range of -0.5 to 0.5
-    const normalizedX = (relativeX / rect.width) - 0.5;
-    const normalizedY = (relativeY / rect.height) - 0.5;
-
-    x.set(normalizedX);
-    y.set(normalizedY);
-
-    // Set spotlight exact coordinates
+    x.set(relativeX / rect.width - 0.5);
+    y.set(relativeY / rect.height - 0.5);
     spotlightX.set(relativeX);
     spotlightY.set(relativeY);
   };
 
   const handleMouseLeave = () => {
-    // Return springs to default centering
     x.set(0);
     y.set(0);
   };
 
   return (
-    <div 
-      className="perspective-1000 w-full"
-      onClick={onClick}
-    >
-      <motion.div
+    <div className="perspective-1000 w-full h-full">
+      <motion.article
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={{ rotateX, rotateY }}
-        className={`w-full group h-full cursor-pointer relative rounded-2xl glass-panel border border-zinc-800/80 p-6 flex flex-col justify-between preserve-3d transition-all duration-500 overflow-hidden ${style.border} ${style.glow}`}
+        style={shouldReduceMotion ? undefined : { rotateX, rotateY }}
+        className={`w-full group h-full relative rounded-2xl glass-panel border border-zinc-800/90 p-6 flex flex-col justify-between preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
       >
-        
-        {/* High-Tech blueprint corner brackets */}
-        {project.category === 'lab' && (
-          <>
-            <div className={`absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 ${style.brackets} transition-all duration-300 pointer-events-none rounded-tl`} />
-            <div className={`absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 ${style.brackets} transition-all duration-300 pointer-events-none rounded-tr`} />
-            <div className={`absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 ${style.brackets} transition-all duration-300 pointer-events-none rounded-bl`} />
-            <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 ${style.brackets} transition-all duration-300 pointer-events-none rounded-br`} />
-          </>
+        {!shouldReduceMotion && (
+          <motion.div
+            className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
+            style={{ background: spotlightBackground }}
+          />
         )}
-        
-        {/* Spotlight dynamic hover background glow */}
-        <motion.div
-          className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-          style={{
-            background: useTransform(
-              [spotlightX, spotlightY],
-              ([latestX, latestY]) => 
-                `radial-gradient(450px circle at ${latestX}px ${latestY}px, ${style.accent}15, transparent 80%)`
-            ),
-          }}
-        />
 
-        {/* Dynamic scanlines texture for engineering atmosphere */}
-        <div className="absolute inset-0 scanlines-overlay opacity-10 pointer-events-none" />
-        
-        {/* Parallax elements layout container */}
         <div className="preserve-3d flex flex-col justify-between h-full relative z-20">
-          
-          {/* Card Header Area */}
-          <div className="flex justify-between items-start mb-6 preserve-3d translate-z-20">
-            {/* Project Accent Icon with backing container */}
-            <div className={`p-3 bg-zinc-950 border border-zinc-900 rounded-xl relative group-hover:scale-105 transition-transform duration-300`}>
-              <Icon className={`w-6 h-6 ${style.text}`} />
-              <span className={`absolute -inset-[1px] rounded-xl border border-${project.themeColor}-500/20 opacity-30 animate-pulse`} />
+          {/* Header */}
+          <div className="flex justify-between items-start gap-3 mb-4">
+            <div className={`p-2.5 bg-zinc-950 border rounded-xl relative ${style.iconRing}`}>
+              <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
             </div>
 
-            {/* Launch vector tag and indicator */}
-            <div className="flex items-center gap-2">
-              <span className={`text-[8px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full border font-bold shrink-0 ${style.badge}`}>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {project.runtimeNote && (
+                <span className="text-xs font-mono px-2 py-0.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-300">
+                  {project.runtimeNote}
+                </span>
+              )}
+              <span className={`text-xs font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border font-bold shrink-0 ${style.badge}`}>
                 {project.status}
               </span>
-              <div className="p-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500 group-hover:text-white group-hover:border-zinc-500 transition-colors">
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </div>
             </div>
           </div>
 
-          {/* Card Body Area */}
-          <div className="mb-6 preserve-3d translate-z-40">
-            <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-mono mb-1 block">
-              {project.category === 'featured' 
-                ? '01 // FEATURED PRODUCT' 
-                : `02 // ${getLabBadgeText(project.id)}`}
-            </span>
-            <h3 className="text-xl font-black text-white uppercase group-hover:text-zinc-200 tracking-tight transition-colors mb-2">
+          {/* Body */}
+          <div className="mb-4">
+            <h3 className="text-xl font-black text-white tracking-tight mb-1.5">
               {project.title}
             </h3>
-            <p className="text-zinc-400 font-sans text-xs md:text-sm leading-relaxed line-clamp-3">
+            <p className="text-zinc-300 font-sans text-xs md:text-sm leading-relaxed mb-4">
               {project.summary}
             </p>
+
+            {/* Concrete Result */}
+            <div className={`p-3 rounded-xl border text-xs leading-relaxed font-sans mb-4 ${style.resultBox}`}>
+              <span className="font-mono font-bold uppercase tracking-wider text-xs block mb-1">
+                Verified Outcome
+              </span>
+              <p>{project.concreteResult}</p>
+            </div>
+
+            {/* Optional visual preview */}
+            {project.visualPreview === 'caption-comparison' && <CaptionComparisonPreview />}
+            {project.visualPreview === 'git-dag' && <GitDagPreview />}
           </div>
 
-          {/* Card Footer Tech Stack Chips */}
-          <div className="flex flex-wrap gap-1.5 preserve-3d translate-z-60 mt-auto pt-4 border-t border-zinc-900">
+          {/* Stack chips */}
+          <div className="flex flex-wrap gap-1.5 mb-4">
             {project.techStack.slice(0, 4).map((tech, idx) => (
-              <motion.span 
-                key={idx} 
-                whileHover={{ y: -2 }}
-                className={`px-2.5 py-1 text-[8px] font-mono font-bold rounded uppercase border ${style.pillBg} ${style.pillText}`}
+              <span
+                key={idx}
+                className={`px-2.5 py-1 text-xs font-mono font-semibold rounded border ${style.pillBg} ${style.pillText}`}
               >
                 {tech.name}
-              </motion.span>
-            ))}
-            {project.techStack.length > 4 && (
-              <span className="px-2 py-0.5 text-[8px] font-mono font-bold rounded uppercase border border-zinc-900 bg-zinc-950 text-zinc-600">
-                +{project.techStack.length - 4} MORE
               </span>
-            )}
+            ))}
           </div>
 
-        </div>
+          {/* Focusable Footer Actions */}
+          <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-zinc-900 mt-auto">
+            <button
+              type="button"
+              onClick={onClick}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white text-black hover:bg-zinc-200 text-xs font-mono font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Case study</span>
+            </button>
 
-      </motion.div>
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+            )}
+
+            {project.liveDemoUrl && (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Live demo</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </motion.article>
     </div>
   );
 }

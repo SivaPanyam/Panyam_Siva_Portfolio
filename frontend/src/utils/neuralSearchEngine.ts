@@ -1,7 +1,7 @@
 // frontend/src/utils/neuralSearchEngine.ts
 /**
  * Zero-API In-Browser BM25 Semantic Indexing & Neural RAG Engine
- * Provides deterministic, sub-5ms retrieval across Siva's portfolio knowledge graph.
+ * Provides deterministic retrieval across Siva's portfolio knowledge graph.
  */
 
 export interface KnowledgeDocument {
@@ -28,90 +28,127 @@ export const KNOWLEDGE_INDEX: KnowledgeDocument[] = [
     id: 'bio-overview',
     category: 'biography',
     title: 'Biography & Engineering Identity',
-    tags: ['who', 'about', 'bio', 'profile', 'background', 'intro', 'siva', 'panyam', 'engineer', 'architect', 'ai', 'ml', 'fde', 'xcel', 'ibm'],
-    content: 'Siva Panyam is a Software Trainee Engineer at XCEL Corp and AI Systems Engineer based in Bengaluru, India. Previously AI Engineer Intern under IBM SkillsBuild and AICTE (Edunet Foundation), where he built Study Buddy. Specializes in agentic workflows, LLM tool harnesses, and robust backend microservices.',
-    directAnswer: 'I am the neural interface for **Siva Panyam**.\n\n• **Current Role**: Software Trainee Engineer at **XCEL Corp** (August 2026 – Present)\n• **Internship**: AI Engineer Intern at **IBM SkillsBuild & AICTE** (Built Study Buddy)\n• **Specialization**: Autonomous agent reliability (AgentBench-Lite), Indic voice systems (VoiceKisan), local RAG (Recall-OS, Local-RAG), and production backend systems.',
+    tags: ['who', 'about', 'bio', 'profile', 'background', 'intro', 'siva', 'panyam', 'engineer', 'ai', 'xcel', 'ibm', 'education'],
+    content:
+      'Siva Panyam is a Software Trainee Engineer in Bengaluru at XCEL Corp, building and testing Python APIs, full-stack apps, and LLM agent workflows. Previously AI & Machine Learning Intern at Edunet Foundation – AICTE & IBM SkillsBuild. B.E. in Computer Science and Engineering at T. John Institute of Technology (8.78 / 10 CGPA).',
+    directAnswer:
+      'Profile: **Siva Panyam** (AI & Software Engineering)\n\n• **Current Role**: Software Trainee Engineer at **XCEL Corp** (Sep 2026 – Present, Bengaluru)\n• **Internship**: AI & Machine Learning Intern at **Edunet Foundation – AICTE & IBM SkillsBuild** (Jan 2026 – Feb 2026)\n• **Education**: B.E. in Computer Science and Engineering at **T. John Institute of Technology** (2023 – 2027 Expected, 8.78 / 10 CGPA)\n• **Availability**: Open to AI and software engineering internships.',
     vfsReference: 'VFS:~/bio.md'
   },
   {
     id: 'skills-overview',
     category: 'skills',
-    title: 'Verified Technical Stack & Telemetry',
-    tags: ['skill', 'skills', 'stack', 'tech', 'technologies', 'languages', 'frameworks', 'tools', 'frontend', 'backend', 'ai', 'ml', 'fde'],
-    content: 'AI/ML: Python, PyTorch, FastEmbed, Ollama, ChromaDB, FAISS, SARIMA, NumPy vector algebra, Gnani STT, Clean Architecture. Backend: FastAPI, Django, SQLite FTS5, PostgreSQL, Redis, Docker, WebSockets. Frontend: React 19, TypeScript, Three.js WebGL, Tailwind CSS v4, Framer Motion.',
-    directAnswer: "Siva's verified technical capabilities:\n\n• **AI/ML & Agent Systems**: AgentBench-Lite fault injection, Local-RAG, FastEmbed, Ollama (Llama 3.2), ChromaDB, FAISS, SARIMA forecasting, NumPy linear algebra\n• **Speech & Multimodal**: Gnani Prisma STT, Sarvam AI / Evon 30B, ElevenLabs Indic-TTS\n• **Backend & Distributed Systems**: FastAPI, Django, SQLite FTS5, PostgreSQL, Redis, Clean Architecture, Git DAG incident simulation\n• **Frontend & Visualizations**: React 19, TypeScript, Three.js WebGL, Tailwind CSS v4, Framer Motion, Plotly 3D",
-    vfsReference: 'VFS:~/skills/telemetry.json'
+    title: 'Technical Stack & Project Benchmarks',
+    tags: ['skill', 'skills', 'stack', 'tech', 'technologies', 'languages', 'frameworks', 'tools', 'frontend', 'backend', 'ai', 'ml'],
+    content:
+      'AI/ML: Python 3.12, PyTorch, CNN-LSTM, Vision Transformer, FastEmbed, Ollama, ChromaDB, Qdrant, SARIMA, NumPy. Backend: FastAPI, REST APIs, PostgreSQL, Supabase, SQLite FTS5, Docker. Frontend: React 19, TypeScript, Tailwind CSS, Vite, Vitest.',
+    directAnswer:
+      "Verified technical capabilities:\n\n• **AI & Machine Learning**: Bounded tool-calling evaluation (AgentBench Lite: 15/31 → 18/31), PyTorch image captioning (BLEU-4 17.47 → 22.17 on Flickr8k), Local-RAG Python 3.12 hybrid retrieval, SARIMA forecasting (12.58% MAPE)\n• **Backend & Databases**: Python, FastAPI, REST APIs & debugging, PostgreSQL / Supabase RLS, SQLite FTS5 + RRF, Qdrant\n• **Frontend & Tooling**: React 19, TypeScript, Tailwind CSS, Vite, Docker Compose, Git DAG modeling",
+    vfsReference: 'VFS:~/skills/ai_engineering.json'
   },
   {
     id: 'project-agentbench',
     category: 'projects',
-    title: 'AgentBench-Lite: Agent Reliability Test Harness',
+    title: 'AgentBench Lite: Agent Reliability Test Harness',
     tags: ['agentbench', 'agent', 'benchmark', 'reliability', 'recovery', 'fault', 'loop', 'tool', 'pytest', 'python'],
-    content: 'AgentBench-Lite evaluates LLM tool-calling failure modes, infinite loops, and recovery strategies across multi-step execution graphs. Injects runtime parameter faults and enforces bounded self-correction.',
-    directAnswer: '**AgentBench-Lite** (AI Agent Reliability & Bounded Recovery):\n\n• **Repository**: [github.com/SivaPanyam/AgentBench-Lite](https://github.com/SivaPanyam/AgentBench-Lite)\n• **Core Impact**: Benchmarks baseline vs recovery agent strategies, proving a +42.5% task completion recovery delta under synthetic tool runtime faults.\n• **Tech Stack**: Python 3.11, Dataclasses, Pytest, Structured JSON Telemetry.',
+    content:
+      'AgentBench Lite improves completion from 15/31 to 18/31 tasks in a deterministic MockModel benchmark with bounded retries. Python 3.11+; tested on 3.12.10.',
+    directAnswer:
+      '**AgentBench Lite** (Benchmark):\n\n• **Repository**: [github.com/SivaPanyam/AgentBench-Lite](https://github.com/SivaPanyam/AgentBench-Lite)\n• **Result**: Improved completion from 15/31 to 18/31 tasks in a deterministic MockModel benchmark with bounded retries.\n• **Runtime**: Python 3.11+; tested on 3.12.10.',
     vfsReference: 'VFS:~/projects/agentbench.md'
   },
   {
-    id: 'project-voicekisan',
+    id: 'project-mastra-sentinel',
     category: 'projects',
-    title: 'VoiceKisan: Multimodal Indic Agri Voice Agent',
-    tags: ['voicekisan', 'voice', 'kisan', 'stt', 'indic', 'telugu', 'mandi', 'apmc', 'sarima', 'fastapi', 'gnani'],
-    content: 'VoiceKisan is a multimodal voice-first agricultural platform for Indian farmers, converting spoken Telugu/Hindi into Mandi wholesale commodity prices and 7-day predictive SARIMA forecasts.',
-    directAnswer: '**VoiceKisan** (Multimodal Indic Voice Agent for Agri-Intelligence):\n\n• **Repository**: [github.com/SivaPanyam/VoiceKisan](https://github.com/SivaPanyam/VoiceKisan)\n• **Core Impact**: Delivers sub-1.1s perceived latency for regional voice queries using Gnani Prisma STT, Sarvam AI / Evon 30B LLM, and live APMC Mandi price caching.\n• **Tech Stack**: Python, FastAPI, Gnani STT, SARIMA, Redis, Docker.',
-    vfsReference: 'VFS:~/projects/voicekisan.md'
+    title: 'Mastra Sentinel: Incident Triage & Runbook Retrieval',
+    tags: ['mastra', 'sentinel', 'incident', 'triage', 'qdrant', 'runbook', 'fastapi', 'postgresql'],
+    content:
+      'Mastra Sentinel is a prototype with log ingestion, incident creation, live dashboard updates, and Qdrant runbook retrieval with recommended remediation actions (no auto-execution).',
+    directAnswer:
+      '**Mastra Sentinel** (Prototype):\n\n• **Repository**: [github.com/SivaPanyam/Mastral-Sentinal](https://github.com/SivaPanyam/Mastral-Sentinal)\n• **Result**: Built log ingestion, incident creation, and live dashboard updates; agents retrieve operational runbooks and recommend remediation actions (no auto-execution).\n• **Tech Stack**: Python 3.12, FastAPI, Mastra, Qdrant, PostgreSQL, Ollama, Docker Compose.',
+    vfsReference: 'VFS:~/projects/mastra-sentinel.md'
   },
   {
-    id: 'project-recallos',
+    id: 'project-image-captioning',
     category: 'projects',
-    title: 'Recall-OS: Local-First Engineering Memory Graph',
-    tags: ['recallos', 'recall', 'memory', 'sqlite', 'fts5', 'faiss', 'local', 'privacy', 'graph', 'fastapi'],
-    content: 'Recall-OS is a zero-cloud engineering decision graph and knowledge engine that captures technical bugs, resolutions, and system architectures using SQLite FTS5 and local FAISS vector embeddings.',
-    directAnswer: '**Recall-OS** (Local-First Engineering Decision Engine):\n\n• **Repository**: [github.com/SivaPanyam/Recall-OS](https://github.com/SivaPanyam/Recall-OS)\n• **Core Impact**: 100% private, zero-cloud execution with <85MB idle RAM footprint and 4.2ms hybrid search (BM25 lexical + dense cosine similarity).\n• **Tech Stack**: Python, FastAPI, SQLite FTS5, ONNX Runtime, FAISS, React GUI.',
-    vfsReference: 'VFS:~/projects/recallos.md'
-  },
-  {
-    id: 'project-localrag',
-    category: 'projects',
-    title: 'Local-RAG & Mini Semantic Search',
-    tags: ['localrag', 'rag', 'offline', 'ollama', 'fastembed', 'chroma', 'numpy', 'cosine', 'vector', 'search'],
-    content: 'Local-RAG is a zero-API air-gapped retrieval pipeline paired with Mini-Semantic-Search, a pure NumPy vector space search engine implementing cosine similarity and dot products from first principles.',
-    directAnswer: '**Local-RAG & Mini Semantic Search** (Offline RAG & NumPy Cosine Engine):\n\n• **Repository**: [github.com/SivaPanyam/Local-RAG](https://github.com/SivaPanyam/Local-RAG)\n• **Core Impact**: Air-gapped local document QA running Ollama Llama 3.2 3B and FastEmbed with zero API token costs, backed by first-principles NumPy linear algebra.\n• **Tech Stack**: Python, NumPy, FastEmbed (BAAI BGE-small), Ollama, ChromaDB.',
-    vfsReference: 'VFS:~/projects/localrag.md'
-  },
-  {
-    id: 'project-aegis',
-    category: 'projects',
-    title: 'Aegis-AI: Clean Architecture AI OS',
-    tags: ['aegis', 'architecture', 'clean', 'workspace', 'gemini', 'multiagent', 'react', 'fastapi'],
-    content: 'Aegis-AI is a developer workspace operating system adhering to strict Uncle Bob Clean Architecture, isolating business entities from external LLM SDKs and UI frameworks.',
-    directAnswer: '**Aegis-AI** (Clean Architecture AI OS & Multi-Agent Workspace):\n\n• **Repository**: [github.com/SivaPanyam/Aegis-AI](https://github.com/SivaPanyam/Aegis-AI)\n• **Tech Stack**: React 19, TypeScript, FastAPI, SQLAlchemy, Google GenAI SDK.',
-    vfsReference: 'VFS:~/projects/aegis.md'
+    title: 'Image Captioning: CNN-LSTM vs ViT on Flickr8k',
+    tags: ['image', 'captioning', 'pytorch', 'cnn', 'lstm', 'vit', 'vision', 'transformer', 'flickr8k', 'bleu'],
+    content:
+      'Image Captioning compares baseline CNN-LSTM against ViT and adaptive attention decoding on Flickr8k, improving BLEU-4 from 17.47 to 22.17.',
+    directAnswer:
+      '**Image Captioning** (Completed):\n\n• **Repository**: [github.com/SivaPanyam/Image_Captioning_Model](https://github.com/SivaPanyam/Image_Captioning_Model)\n• **Result**: BLEU-4 17.47 → 22.17 on Flickr8k comparing baseline CNN-LSTM against ViT / adaptive attention decoding.\n• **Tech Stack**: PyTorch, CNN-LSTM, Vision Transformer, Flickr8k, BLEU-4 evaluation.',
+    vfsReference: 'VFS:~/projects/image-captioning.md'
   },
   {
     id: 'project-gitops',
     category: 'projects',
-    title: 'GitOps-WarRoom: Production Incident Simulator',
-    tags: ['gitops', 'incident', 'fde', 'forward', 'deployed', 'git', 'reflog', 'disaster', 'simulation'],
-    content: 'GitOps-WarRoom is an incident response simulator designed for Forward Deployed Engineers to diagnose production deployment outages, broken merges, and git reflog recoveries.',
-    directAnswer: '**GitOps-WarRoom** (Forward Deployed Engineer Incident Simulator):\n\n• **Repository**: [github.com/SivaPanyam/GitOps-WarRoom](https://github.com/SivaPanyam/GitOps-WarRoom)\n• **Core Impact**: Interactive Git DAG engine and terminal training engineers on production reflog recovery and conflict resolution.\n• **Tech Stack**: TypeScript, React, Canvas Graph Renderer, Vitest.',
+    title: 'GitOps WarRoom: Interactive Git Recovery Sandbox',
+    tags: ['gitops', 'incident', 'git', 'reflog', 'dag', 'recovery', 'sandbox', 'typescript'],
+    content:
+      'GitOps WarRoom provides 14 interactive Git scenarios with an in-browser commit DAG visualizer and command recovery sandbox.',
+    directAnswer:
+      '**GitOps WarRoom** (Completed):\n\n• **Repository**: [github.com/SivaPanyam/GitOps-WarRoom](https://github.com/SivaPanyam/GitOps-WarRoom)\n• **Result**: 14 interactive Git scenarios with an in-browser commit DAG visualizer and command recovery sandbox.\n• **Tech Stack**: TypeScript, React, Virtual Git DAG, Tailwind CSS, Vitest.',
     vfsReference: 'VFS:~/projects/gitops.md'
+  },
+  {
+    id: 'project-agricast',
+    category: 'projects',
+    title: 'AgriCast: APMC Commodity Price Forecasting',
+    tags: ['agricast', 'sarima', 'apmc', 'forecasting', 'mape', 'commodity', 'time-series'],
+    content: 'AgriCast benchmarks APMC commodity forecasting at 12.58% MAPE using SARIMA time-series models.',
+    directAnswer:
+      '**AgriCast** (Completed):\n\n• **Repository**: [github.com/SivaPanyam/AgriCast-AI](https://github.com/SivaPanyam/AgriCast-AI)\n• **Result**: APMC commodity forecasting benchmarked at 12.58% MAPE.\n• **Tech Stack**: Python, FastAPI, Statsmodels SARIMA, Pandas, NumPy, PostgreSQL.',
+    vfsReference: 'VFS:~/projects/agricast.md'
+  },
+  {
+    id: 'project-localrag',
+    category: 'projects',
+    title: 'Local-RAG: Offline Hybrid Document Retrieval',
+    tags: ['localrag', 'rag', 'offline', 'ollama', 'fastembed', 'chroma', 'numpy', 'python'],
+    content: 'Local-RAG is a Python 3.12 hybrid retrieval stack combining lexical and dense vector search over local documents.',
+    directAnswer:
+      '**Local-RAG** (Completed):\n\n• **Repository**: [github.com/SivaPanyam/Local-RAG](https://github.com/SivaPanyam/Local-RAG)\n• **Result**: Python 3.12 hybrid retrieval stack combining lexical and dense vector search over local documents.',
+    vfsReference: 'VFS:~/projects/localrag.md'
+  },
+  {
+    id: 'project-recallos',
+    category: 'projects',
+    title: 'Recall-OS: Local-First Personal AI Knowledge Index',
+    tags: ['recallos', 'recall', 'memory', 'sqlite', 'fts5', 'rrf', 'local', 'search'],
+    content: 'Recall-OS is a local-first personal AI knowledge index with SQLite storage and hybrid full-text + vector (RRF) search.',
+    directAnswer:
+      '**Recall-OS** (Prototype):\n\n• **Repository**: [github.com/SivaPanyam/Recall-OS](https://github.com/SivaPanyam/Recall-OS)\n• **Result**: Local-first personal AI knowledge index with SQLite storage and hybrid full-text + vector (RRF) search.',
+    vfsReference: 'VFS:~/projects/recallos.md'
+  },
+  {
+    id: 'project-voicekisan',
+    category: 'projects',
+    title: 'VoiceKisan: Regional Voice-to-Advisory Prototype',
+    tags: ['voicekisan', 'voice', 'kisan', 'stt', 'tts', 'indic', 'fastapi'],
+    content: 'VoiceKisan is a regional voice-to-advisory prototype integrating speech-to-text, market/crop lookup, and spoken response synthesis.',
+    directAnswer:
+      '**VoiceKisan** (Prototype):\n\n• **Repository**: [github.com/SivaPanyam/VoiceKisan](https://github.com/SivaPanyam/VoiceKisan)\n• **Result**: Regional voice-to-advisory prototype integrating speech-to-text, market/crop lookup, and spoken response synthesis.',
+    vfsReference: 'VFS:~/projects/voicekisan.md'
   },
   {
     id: 'project-studybuddy',
     category: 'projects',
-    title: 'Study Buddy: AI-Powered Learning Platform',
-    tags: ['studybuddy', 'study', 'buddy', 'gemini', 'supabase', 'aicte', 'ibm', 'flashcards', 'quiz', 'notes'],
-    content: 'Study Buddy is an AI-powered personalized exam prep platform built during the IBM SkillsBuild & AICTE Internship. Features Gemini-driven study plans, spaced repetition flashcards, automated quizzes, and PDF/Word document note parsing.',
-    directAnswer: '**Study Buddy** (AI-Powered Learning Platform — IBM SkillsBuild & AICTE):\n\n• **Repository**: [github.com/SivaPanyam/AICTE-Batch-7-Study_Buddy](https://github.com/SivaPanyam/AICTE-Batch-7-Study_Buddy)\n• **Core Impact**: Capstone project integrating Google Gemini AI and Supabase PostgreSQL with gamified XP streaks, PDF/Docx text parsers, and auto-generated study decks.\n• **Tech Stack**: React 19, Google Generative AI (Gemini), Supabase PostgreSQL, Tailwind CSS v4, PDF.js, Mammoth.',
+    title: 'Study Buddy: AICTE & IBM SkillsBuild Capstone',
+    tags: ['studybuddy', 'study', 'buddy', 'gemini', 'supabase', 'aicte', 'ibm', 'flashcards', 'quiz'],
+    content: 'Study Buddy is an AICTE & IBM SkillsBuild internship capstone built with React 19, Vite, Supabase PostgreSQL, and Gemini API.',
+    directAnswer:
+      '**Study Buddy** (Completed):\n\n• **Repository**: [github.com/SivaPanyam/AICTE-Batch-7-Study_Buddy](https://github.com/SivaPanyam/AICTE-Batch-7-Study_Buddy)\n• **Result**: AICTE & IBM SkillsBuild internship capstone built with React 19, Vite, Supabase PostgreSQL, and Gemini API.',
     vfsReference: 'VFS:~/projects/studybuddy.md'
   },
   {
     id: 'contact-hiring',
     category: 'contact',
-    title: 'Engineering Handshake & Availability',
-    tags: ['hire', 'hiring', 'available', 'job', 'interview', 'contact', 'email', 'linkedin', 'github', 'reach', 'salary', 'remote'],
-    content: 'Candidate Status: Available. Target Roles: AI Engineer, Machine Learning Engineer, Forward Deployed Engineer (FDE). Location: Bangalore, India (Hybrid) or Remote Worldwide. Direct email: sivapanyam1@gmail.com.',
-    directAnswer: "**Candidate Status: AVAILABLE & EXPLORING OPPORTUNITIES**\n\n• **Target Roles**: AI Engineer / ML Engineer / Forward Deployed Engineer (FDE)\n• **Location**: Bangalore, Karnataka, India (Hybrid) or Remote Worldwide\n• **Direct Email**: [sivapanyam1@gmail.com](mailto:sivapanyam1@gmail.com)\n• **GitHub**: [github.com/SivaPanyam](https://github.com/SivaPanyam)\n• **LinkedIn**: [linkedin.com/in/siva-panyam-587268290](https://www.linkedin.com/in/siva-panyam-587268290/)",
+    title: 'Contact & Internship Availability',
+    tags: ['hire', 'hiring', 'available', 'internship', 'interview', 'contact', 'email', 'linkedin', 'github', 'resume'],
+    content:
+      'Siva Panyam is based in Bengaluru, Karnataka, India and open to AI and software engineering internships. Email: sivapanyam1@gmail.com. Portfolio: https://panyam-siva-portfolio.vercel.app.',
+    directAnswer:
+      '**Open to AI & Software Engineering Internships**\n\n• **Location**: Bengaluru, Karnataka, India\n• **Email**: [sivapanyam1@gmail.com](mailto:sivapanyam1@gmail.com)\n• **Résumé**: View résumé (PDF) at `/Panyam_Siva_Resume.pdf`\n• **GitHub**: [github.com/SivaPanyam](https://github.com/SivaPanyam)\n• **LinkedIn**: [linkedin.com/in/siva-panyam-587268290](https://www.linkedin.com/in/siva-panyam-587268290/)',
     vfsReference: 'VFS:~/contact.sh'
   }
 ];
@@ -167,7 +204,7 @@ export function queryKnowledgeIndex(query: string): RetrievalResult {
   let intent = 'project_technical_telemetry';
   if (['who', 'about', 'bio', 'siva'].some(k => clean.includes(k))) intent = 'identity_biography';
   else if (['skill', 'stack', 'tech'].some(k => clean.includes(k))) intent = 'skill_matrix_telemetry';
-  else if (['hire', 'contact', 'email', 'job'].some(k => clean.includes(k))) intent = 'recruitment_handshake';
+  else if (['hire', 'contact', 'email', 'job', 'internship'].some(k => clean.includes(k))) intent = 'recruitment_handshake';
 
   return {
     doc: bestDoc,

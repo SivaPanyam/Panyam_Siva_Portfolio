@@ -1,5 +1,5 @@
 // frontend/src/components/BootSequence.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from './Logo';
 
@@ -17,7 +17,7 @@ const BOOT_LOGS = [
   { text: 'DIAGNOSTICS: CORE MODULES AUDITED', delay: 1350 },
   { text: 'DIAGNOSTICS COMPLETED. RUNTIME REGISTERS SECURE.', delay: 1650 },
   { text: 'ESTABLISHING DISTRIBUTED CLUSTER BENCHMARK...', delay: 1950 },
-  { text: 'NETWORK LATENCY: 12ms (BANGALORE EDGE LINKED)', delay: 2250 },
+  { text: 'NETWORK LATENCY: 12ms (BENGALURU EDGE LINKED)', delay: 2250 },
   { text: 'ZERO-API IN-MEMORY BM25 RETRIEVAL CORE: ACTIVE', delay: 2550 },
   { text: 'SYNCHRONIZING CORE CONTEXT MATRIX...', delay: 2850 },
   { text: 'RESOLVING INTERACTION & BRAND SCHEMAS...', delay: 3150 },
@@ -213,50 +213,57 @@ const EnvironmentWidget = () => (
 const BootSequence: React.FC<BootSequenceProps> = ({ onComplete }) => {
   const [logs, setLogs] = useState<string[]>([]);
   const [percent, setPercent] = useState(0);
-  const [isSkipped, setIsSkipped] = useState(false);
+  const [isSkipped] = useState(() =>
+    typeof window !== 'undefined' && Boolean(localStorage.getItem('siva_portfolio_booted'))
+  );
   const [bootPhase, setBootPhase] = useState<BootPhase>('wakeup');
 
+  const handleFinish = useCallback(() => {
+    localStorage.setItem('siva_portfolio_booted', 'true');
+    onComplete();
+  }, [onComplete]);
+
+  const skipBoot = useCallback(() => {
+    handleFinish();
+  }, [handleFinish]);
+
   useEffect(() => {
-    // Check if user has booted in this session/visit before
-    const hasBooted = localStorage.getItem('siva_portfolio_booted');
-    if (hasBooted) {
+    if (isSkipped) {
       onComplete();
-      setIsSkipped(true);
       return;
     }
 
     let currentPercent = 0;
     let timer: ReturnType<typeof setTimeout>;
 
-    // Simulation loops pacing to feel premium and realistic
     const runTimer = () => {
-      let increment = 1;
-      let nextDelay = 35;
+      let increment: number;
+      let nextDelay: number;
 
       if (currentPercent < 15) {
         setBootPhase('wakeup');
         increment = 1.6;
-        nextDelay = 20; // Quick wakeup
+        nextDelay = 20;
       } else if (currentPercent >= 15 && currentPercent < 35) {
         setBootPhase('neural');
         increment = 0.8;
-        nextDelay = 45; // Slow neural pathing
+        nextDelay = 45;
       } else if (currentPercent >= 35 && currentPercent < 55) {
         setBootPhase('diagnostics');
         increment = 2.8;
-        nextDelay = 15; // Fast diagnostics
+        nextDelay = 15;
       } else if (currentPercent >= 55 && currentPercent < 75) {
         setBootPhase('network');
         increment = 0.6;
-        nextDelay = 65; // Network delay checking
+        nextDelay = 65;
       } else if (currentPercent >= 75 && currentPercent < 90) {
         setBootPhase('telemetry');
         increment = 1.4;
-        nextDelay = 30; // Telemetry sync
+        nextDelay = 30;
       } else {
         setBootPhase('loading');
         increment = 2.2;
-        nextDelay = 20; // Fast end loaded
+        nextDelay = 20;
       }
 
       currentPercent = Math.min(currentPercent + increment, 100);
@@ -273,14 +280,12 @@ const BootSequence: React.FC<BootSequenceProps> = ({ onComplete }) => {
 
     timer = setTimeout(runTimer, 100);
 
-    // Boot logs timing trigger mapping
     const logTimers = BOOT_LOGS.map((log) => {
       return setTimeout(() => {
         setLogs((prev) => [...prev, log.text]);
       }, log.delay);
     });
 
-    // ESC key binder for diagnostic skipping
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         skipBoot();
@@ -294,16 +299,7 @@ const BootSequence: React.FC<BootSequenceProps> = ({ onComplete }) => {
       logTimers.forEach((t) => clearTimeout(t));
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
-
-  const handleFinish = () => {
-    localStorage.setItem('siva_portfolio_booted', 'true');
-    onComplete();
-  };
-
-  const skipBoot = () => {
-    handleFinish();
-  };
+  }, [isSkipped, onComplete, handleFinish, skipBoot]);
 
   if (isSkipped) return null;
 

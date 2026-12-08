@@ -21,12 +21,13 @@ export default function Terminal() {
   
   const [currentPath, setCurrentPath] = useState<string[]>(['~']);
   const [inputVal, setInputVal] = useState('');
-  const [suggestion, setSuggestion] = useState('');
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [isTyping, setIsTyping] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+  const suggestion = inputVal.trim() === '' ? '' : getAutocompleteSuggestion(inputVal, currentPath);
 
   // Viewport resize tracking
   useEffect(() => {
@@ -48,16 +49,6 @@ export default function Terminal() {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isTerminalOpen]);
-
-  // Inline completion calculation (commands + files)
-  useEffect(() => {
-    if (inputVal.trim() === '') {
-      setSuggestion('');
-      return;
-    }
-    const suffix = getAutocompleteSuggestion(inputVal, currentPath);
-    setSuggestion(suffix);
-  }, [inputVal, currentPath]);
 
   // Auto-scroll logs to bottom container
   const scrollToBottom = () => {
@@ -91,7 +82,6 @@ export default function Terminal() {
     if (cmdName === 'clear') {
       setLogs([]);
       setInputVal('');
-      setSuggestion('');
       setIsTyping(false);
       return;
     }
@@ -127,7 +117,6 @@ export default function Terminal() {
     ]);
 
     setInputVal('');
-    setSuggestion('');
   };
 
   // Keyboard navigation & Shortcuts listeners
@@ -141,7 +130,6 @@ export default function Terminal() {
       e.preventDefault();
       if (suggestion) {
         setInputVal((prev) => prev + suggestion);
-        setSuggestion('');
       }
     } 
     // Up Arrow History
@@ -194,6 +182,9 @@ export default function Terminal() {
           }`}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Developer shell"
             initial={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, scale: 0.95, y: 15 }}
             animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, y: 0 }}
             exit={isMobile ? { opacity: 0, y: '100%' } : { opacity: 0, scale: 0.95, y: 15 }}
@@ -222,8 +213,10 @@ export default function Terminal() {
                 </div>
               </div>
               <button 
+                type="button"
                 onClick={toggleTerminal} 
-                className="p-1 border border-zinc-900 hover:border-zinc-700 bg-zinc-950 text-zinc-500 hover:text-white rounded-lg transition-colors cursor-pointer"
+                aria-label="Close terminal"
+                className="p-1.5 border border-zinc-800 hover:border-zinc-500 bg-zinc-950 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer"
                 title="Close terminal (Esc)"
               >
                 <X className="w-4 h-4" />

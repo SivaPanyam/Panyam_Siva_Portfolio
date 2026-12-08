@@ -1,0 +1,55 @@
+// frontend/src/components/EducationSection.tsx
+import { GraduationCap, MapPin, Calendar } from 'lucide-react';
+import { educationList } from '../utils/profileData';
+
+export default function EducationSection() {
+  return (
+    <div className="space-y-6">
+      {educationList.map((edu) => (
+        <article
+          key={edu.id}
+          className="p-6 md:p-8 border border-zinc-800 bg-zinc-950/75 rounded-2xl glass-panel flex flex-col md:flex-row justify-between gap-6"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-cyan-400">
+                <GraduationCap className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">{edu.degree}</h3>
+                <p className="text-sm text-zinc-300 font-sans">{edu.institution}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4 text-xs font-mono text-zinc-400 pt-1">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                <span>{edu.location}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                <span>{edu.period}</span>
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              {edu.focusAreas.map((area) => (
+                <span
+                  key={area}
+                  className="px-2.5 py-1 text-xs font-mono rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300"
+                >
+                  {area}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-center items-start md:items-end shrink-0 border-t md:border-t-0 md:border-l border-zinc-800 pt-4 md:pt-0 md:pl-8">
+            <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">Academic Standing</span>
+            <span className="text-2xl font-black font-mono text-cyan-300 mt-1">{edu.score}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}

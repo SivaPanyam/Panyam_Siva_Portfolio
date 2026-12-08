@@ -27,7 +27,7 @@ export default function AsciiHeader() {
         </div>
         <div>
           <span className="text-zinc-600 font-bold block">PORTFOLIO NODE:</span>
-          <span className="text-zinc-400 block mt-0.5">sivapanyam.dev // edge</span>
+          <span className="text-zinc-400 block mt-0.5">panyam-siva-portfolio.vercel.app</span>
         </div>
         <div>
           <span className="text-zinc-600 font-bold block">SECURE SIGN-IN:</span>

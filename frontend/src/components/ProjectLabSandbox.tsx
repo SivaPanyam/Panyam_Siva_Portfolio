@@ -1,48 +1,56 @@
 // frontend/src/components/ProjectLabSandbox.tsx
 import { useState } from 'react';
-import { 
-  Play, Pause, CheckCircle2, 
-  Terminal, ShieldAlert, Cpu, Leaf, Database, BarChart2, Target, RotateCcw
+import {
+  Play,
+  Pause,
+  CheckCircle2,
+  Terminal,
+  ShieldAlert,
+  Cpu,
+  Leaf,
+  Database,
+  BarChart2,
+  Shield,
+  Sparkles,
+  BookOpen,
+  Target
 } from 'lucide-react';
 
 interface SandboxProps {
   projectId: string;
-  themeColor?: string; // 'amber' | 'emerald' | 'cyan' | 'violet' | 'rose'
+  themeColor?: string;
 }
 
 export default function ProjectLabSandbox({ projectId }: SandboxProps) {
-  // ==========================================
-  // 1. AGENTBENCH-LITE SANDBOX (FAULT INJECTION & RECOVERY)
-  // ==========================================
+  // 1. AGENTBENCH LITE SANDBOX
   const [agentStrategy, setAgentStrategy] = useState<'baseline' | 'recovery'>('recovery');
   const [agentRunning, setAgentRunning] = useState(false);
   const [agentStep, setAgentStep] = useState(0);
   const [agentLogs, setAgentLogs] = useState<string[]>([
-    '[INIT] Benchmark task #4: Query customer profile & verify status',
-    '[READY] Click "Run Benchmark Test" to observe execution loop.'
+    '[INIT] Deterministic MockModel suite (31 tasks, Python 3.12.10)',
+    '[READY] Select a strategy and click "Run Benchmark Sample".'
   ]);
 
   const runAgentTest = () => {
     if (agentRunning) return;
     setAgentRunning(true);
     setAgentStep(0);
-    setAgentLogs(['[INIT] Executing task with strategy: ' + agentStrategy.toUpperCase()]);
+    setAgentLogs(['[INIT] Executing MockModel task under strategy: ' + agentStrategy.toUpperCase()]);
 
-    const steps = agentStrategy === 'baseline' 
-      ? [
-          '[STEP 1] Model requests action: lookup_customer(id="USR_4920")',
-          '[FAULT] Runtime exception injected: tool "lookup_customer" parameter mismatch (expected int, got str)',
-          '[ERROR] Baseline agent has no structured error recovery handler.',
-          '[FAILED] Task terminated in step 2 with terminal status: FAILED (0% recovery rate)'
-        ]
-      : [
-          '[STEP 1] Model requests action: lookup_customer(id="USR_4920")',
-          '[FAULT] Runtime exception injected: parameter schema validation failed.',
-          '[BOUNDED RECOVERY] Error frame injected back to model: {"error": "validation_error", "retries_left": 1}',
-          '[STEP 2] Model self-corrects: lookup_customer(id=4920)',
-          '[SUCCESS] Tool executed successfully. Customer verified.',
-          '[COMPLETED] Task resolved under bounded limit in 2 steps (100% recovery rate)'
-        ];
+    const steps =
+      agentStrategy === 'baseline'
+        ? [
+            '[STEP 1] MockModel requests: lookup_customer(id="USR_4920")',
+            '[FAULT] validation_error: expected int "id", received str',
+            '[RESULT] Baseline halts without retry: 15/31 suite baseline pass rate.'
+          ]
+        : [
+            '[STEP 1] MockModel requests: lookup_customer(id="USR_4920")',
+            '[FAULT] validation_error: expected int "id", received str',
+            '[BOUNDED RETRY] Typed error frame returned (retries_left=1)',
+            '[STEP 2] MockModel retries: lookup_customer(id=4920) -> 200 OK',
+            '[RESULT] Bounded recovery passes task: 18/31 suite pass rate.'
+          ];
 
     steps.forEach((msg, idx) => {
       setTimeout(() => {
@@ -51,192 +59,124 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
         if (idx === steps.length - 1) {
           setAgentRunning(false);
         }
-      }, (idx + 1) * 750);
+      }, (idx + 1) * 500);
     });
   };
 
-  // ==========================================
-  // 2. VOICEKISAN SANDBOX (MULTIMODAL DIALECT PIPELINE)
-  // ==========================================
-  const [selectedCrop, setSelectedCrop] = useState('tomato');
-  const [selectedDistrict, setSelectedDistrict] = useState('Kurnool');
-  const [isProcessingVoice, setIsProcessingVoice] = useState(false);
-  const [voiceTranscript, setVoiceTranscript] = useState('కర్నూలు మార్కెట్లో టమాటా ధర ఎంత ఉంది?');
-  const [mandiOutput, setMandiOutput] = useState<{ price: number; trend: string; confidence: number }>({
-    price: 1850,
-    trend: '+8.4% (Next 7 days)',
-    confidence: 94
-  });
+  // 2. MASTRA SENTINEL SANDBOX
+  const [sentinelStage, setSentinelStage] = useState<'ingested' | 'retrieved' | 'reviewed'>('ingested');
 
-  const triggerVoiceQuery = () => {
-    setIsProcessingVoice(true);
-    setTimeout(() => {
-      const basePrices: Record<string, number> = {
-        tomato: 1850,
-        onion: 2400,
-        chilli: 16500,
-        potato: 1420
-      };
-      setVoiceTranscript(`కర్నూలు మార్కెట్లో ${selectedCrop} ధర ఎంత ఉంది?`);
-      setMandiOutput({
-        price: basePrices[selectedCrop] || 2000,
-        trend: '+6.2% expected based on regional rainfall',
-        confidence: 96
-      });
-      setIsProcessingVoice(false);
-    }, 1000);
-  };
+  // 3. IMAGE CAPTIONING SANDBOX
+  const [captionArch, setCaptionArch] = useState<'cnn-lstm' | 'vit-attn'>('vit-attn');
 
-  // ==========================================
-  // 3. RECALL-OS (HYBRID SEMANTIC SEARCH RETRIEVAL)
-  // ==========================================
-  const [searchQuery, setSearchQuery] = useState('EPERM operation not permitted');
-  const [searchResults, setSearchResults] = useState([
-    { id: 'MEM_901a', title: 'Windows OneDrive EPERM lock resolution', bm25: 0.94, cosine: 0.98, rrf: 0.96 },
-    { id: 'MEM_842b', title: 'Vite node_modules .vite-temp permission patch', bm25: 0.89, cosine: 0.92, rrf: 0.91 },
-    { id: 'MEM_714c', title: 'PowerShell script execution policy unlock', bm25: 0.72, cosine: 0.84, rrf: 0.78 }
-  ]);
+  // 4. GITOPS WARROOM SANDBOX
+  const [resolvedIncident, setResolvedIncident] = useState(false);
 
-  const runHybridSearch = (q: string) => {
-    setSearchQuery(q);
-    if (!q.trim()) return;
-    setSearchResults([
-      { id: 'MEM_901a', title: `Resolved: ${q} root cause & workaround`, bm25: 0.95, cosine: 0.97, rrf: 0.96 },
-      { id: 'MEM_842b', title: `Architecture spec: local hybrid storage index`, bm25: 0.88, cosine: 0.91, rrf: 0.90 },
-      { id: 'MEM_714c', title: `CLI daemon memory compaction notes`, bm25: 0.68, cosine: 0.81, rrf: 0.75 }
-    ]);
-  };
+  // 5. AGRICAST SANDBOX
+  const [forecastHorizon, setForecastHorizon] = useState<7 | 14 | 30>(14);
 
-  // ==========================================
-  // 4. LOCAL-RAG / MINI-SEMANTIC-SEARCH (COSINE SIMILARITY ENGINE)
-  // ==========================================
+  // 6. LOCAL-RAG COSINE ENGINE
   const [vA, setVA] = useState<[number, number, number]>([0.8, 0.6, 0.0]);
   const [vB, setVB] = useState<[number, number, number]>([0.6, 0.8, 0.0]);
-
   const computeCosine = (a: [number, number, number], b: [number, number, number]) => {
-    const dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-    const normA = Math.sqrt(a[0]*a[0] + a[1]*a[1] + a[2]*a[2]) || 1;
-    const normB = Math.sqrt(b[0]*b[0] + b[1]*b[1] + b[2]*b[2]) || 1;
+    const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const normA = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) || 1;
+    const normB = Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]) || 1;
     return dot / (normA * normB);
   };
   const cosineScore = computeCosine(vA, vB);
 
-  // ==========================================
-  // 5. AEGIS-AI (CLEAN ARCHITECTURE BOUNDARY CHECK)
-  // ==========================================
-  const [activeLayer, setActiveLayer] = useState<'entity' | 'usecase' | 'adapter' | 'framework'>('usecase');
+  // 7. RECALL-OS HYBRID RRF SANDBOX
+  const [searchQuery, setSearchQuery] = useState('sqlite fts5 index');
 
-  // ==========================================
-  // 6. AGRICAST-AI (TIME-SERIES FORECAST INSPECTOR)
-  // ==========================================
-  const [forecastHorizon, setForecastHorizon] = useState<7 | 14 | 30>(14);
+  // 8. VOICEKISAN SANDBOX
+  const [selectedCrop, setSelectedCrop] = useState('tomato');
+  const [selectedDistrict, setSelectedDistrict] = useState('Kurnool');
+  const [voiceOutput, setVoiceOutput] = useState('Ready to run regional voice-to-advisory lookup.');
 
-  // ==========================================
-  // 7. GITOPS-WARROOM (VIRTUAL GIT DAG INCIDENT)
-  // ==========================================
-  const [resolvedIncident, setResolvedIncident] = useState(false);
-
-  // ==========================================
-  // 8. GRADIENT-DESCENT-PLAYGROUND (LOSS SURFACE OPTIMIZER)
-  // ==========================================
-  const [learningRate, setLearningRate] = useState(0.1);
-  const [optimizerType, setOptimizerType] = useState<'sgd' | 'momentum' | 'adam'>('adam');
-  const [gdStep, setGdStep] = useState(0);
-  const [currentCoord, setCurrentCoord] = useState<[number, number]>([2.5, 2.5]);
-  const currentLoss = (currentCoord[0] ** 2 + currentCoord[1] ** 2).toFixed(4);
-
-  const stepOptimizer = () => {
-    setGdStep(prev => prev + 1);
-    setCurrentCoord(([x, y]) => {
-      const gradX = 2 * x;
-      const gradY = 2 * y;
-      const rate = optimizerType === 'adam' ? learningRate * 1.5 : optimizerType === 'momentum' ? learningRate * 1.2 : learningRate;
-      const nextX = Math.max(-3, Math.min(3, x - gradX * rate));
-      const nextY = Math.max(-3, Math.min(3, y - gradY * rate));
-      return [nextX, nextY];
-    });
-  };
-
-  const resetOptimizer = () => {
-    setGdStep(0);
-    setCurrentCoord([2.5, 2.5]);
+  const runVoiceLookup = () => {
+    setVoiceOutput(
+      `Transcribed query for ${selectedCrop} in ${selectedDistrict} APMC -> looked up crop record -> synthesized spoken advisory.`
+    );
   };
 
   return (
     <div className="space-y-6">
-      {/* 1. AGENTBENCH-LITE SANDBOX */}
+      {/* 1. AGENTBENCH LITE */}
       {projectId === 'agentbench' && (
         <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
             <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-amber-400" /> Agent Reliability & Bounded Recovery Simulator
+              <Cpu className="w-4 h-4 text-amber-400" /> AgentBench Lite MockModel Benchmark
             </h4>
-            <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              Fault Injection Testbed
+            <span className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded font-mono">
+              15/31 → 18/31 Tasks
             </span>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-400 block">Select Agent Strategy</label>
+                <span className="text-xs font-mono text-zinc-300 block">Select Execution Strategy</span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
+                    type="button"
                     onClick={() => setAgentStrategy('baseline')}
-                    className={`py-2 px-3 border text-xs font-mono rounded-lg transition-all ${
+                    className={`py-2 px-3 border text-xs font-mono rounded-lg transition-all cursor-pointer ${
                       agentStrategy === 'baseline'
-                        ? 'border-red-500 bg-red-500/10 text-red-400 font-bold'
-                        : 'border-zinc-800 bg-zinc-900/40 text-zinc-400'
+                        ? 'border-red-500 bg-red-500/10 text-red-300 font-bold'
+                        : 'border-zinc-800 bg-zinc-900/40 text-zinc-300'
                     }`}
                   >
-                    Baseline (No Recovery)
+                    Baseline (15/31)
                   </button>
                   <button
+                    type="button"
                     onClick={() => setAgentStrategy('recovery')}
-                    className={`py-2 px-3 border text-xs font-mono rounded-lg transition-all ${
+                    className={`py-2 px-3 border text-xs font-mono rounded-lg transition-all cursor-pointer ${
                       agentStrategy === 'recovery'
-                        ? 'border-amber-500 bg-amber-500/10 text-amber-400 font-bold'
-                        : 'border-zinc-800 bg-zinc-900/40 text-zinc-400'
+                        ? 'border-amber-500 bg-amber-500/10 text-amber-300 font-bold'
+                        : 'border-zinc-800 bg-zinc-900/40 text-zinc-300'
                     }`}
                   >
-                    Bounded Self-Correction
+                    Bounded Retry (18/31)
                   </button>
                 </div>
               </div>
 
-              <div className="p-3 border border-zinc-900 bg-zinc-950/80 rounded-lg text-xs font-mono space-y-2">
-                <div className="flex justify-between text-zinc-500 text-[10px]">
-                  <span>MAX STEPS: 10</span>
-                  <span>RETRIES BUDGET: 2</span>
-                </div>
-                <div className="text-zinc-400">
-                  Target: <span className="text-white font-bold">Query Customer Profile</span> with intentional parameter type injection.
-                </div>
+              <div className="p-3 border border-zinc-800 bg-zinc-950/80 rounded-lg text-xs font-mono space-y-1.5 text-zinc-300">
+                <div>Runtime: Python 3.11+ (tested on 3.12.10)</div>
+                <div>Model: Deterministic MockModel (31 tasks)</div>
               </div>
 
               <button
+                type="button"
                 onClick={runAgentTest}
                 disabled={agentRunning}
-                className="w-full py-3 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                {agentRunning ? <Pause className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                {agentRunning ? 'Simulating Agent Loop...' : 'Run Benchmark Test'}
+                {agentRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                {agentRunning ? 'Running Trace...' : 'Run Benchmark Sample'}
               </button>
             </div>
 
-            <div className="border border-zinc-900 bg-black/90 p-4 rounded-xl flex flex-col justify-between font-mono text-[10px] min-h-[220px]">
-              <div className="text-zinc-500 uppercase tracking-wider border-b border-zinc-900 pb-2 mb-2 flex justify-between">
-                <span>Execution Trace Stream</span>
-                <span className="text-amber-400">Step {agentStep}/4</span>
+            <div className="border border-zinc-800 bg-black/90 p-4 rounded-xl flex flex-col justify-between font-mono text-xs min-h-[200px]">
+              <div className="text-zinc-300 uppercase tracking-wider border-b border-zinc-900 pb-2 mb-2 flex justify-between">
+                <span>Execution Trace</span>
+                <span className="text-amber-300">Step {agentStep}</span>
               </div>
               <div className="space-y-1.5 overflow-y-auto max-h-[160px] text-left">
                 {agentLogs.map((log, i) => (
-                  <div key={i} className={
-                    log.includes('[SUCCESS]') || log.includes('[COMPLETED]') ? 'text-emerald-400' :
-                    log.includes('[ERROR]') || log.includes('[FAILED]') ? 'text-red-400' :
-                    log.includes('[FAULT]') ? 'text-amber-400 font-bold' :
-                    log.includes('[BOUNDED') ? 'text-cyan-400' : 'text-zinc-400'
-                  }>
+                  <div
+                    key={i}
+                    className={
+                      log.includes('[RESULT]')
+                        ? 'text-emerald-300'
+                        : log.includes('[FAULT]')
+                        ? 'text-amber-300 font-bold'
+                        : 'text-zinc-300'
+                    }
+                  >
                     {log}
                   </div>
                 ))}
@@ -246,156 +186,210 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
         </div>
       )}
 
-      {/* 2. VOICEKISAN SANDBOX */}
-      {projectId === 'voicekisan' && (
+      {/* 2. MASTRA SENTINEL */}
+      {projectId === 'mastra-sentinel' && (
         <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
             <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <Leaf className="w-4 h-4 text-emerald-400" /> Multimodal Indic Voice & Mandi Forecasting
+              <Shield className="w-4 h-4 text-cyan-400" /> Mastra Sentinel Triage Workflow
             </h4>
-            <span className="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              Telugu / Hindi STT Pipeline
+            <span className="text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded font-mono">
+              Recommend-Only (No Auto-Execution)
             </span>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-400 block">Select Commodity & District</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <select 
-                    value={selectedCrop} 
-                    onChange={(e) => setSelectedCrop(e.target.value)}
-                    className="p-2 border border-zinc-800 bg-zinc-900 text-xs text-white rounded font-mono"
-                  >
-                    <option value="tomato">Tomato (టమాటా)</option>
-                    <option value="onion">Onion (ఉల్లిపాయ)</option>
-                    <option value="chilli">Chilli (మిరపకాయ)</option>
-                    <option value="potato">Potato (బంగాళాదుంప)</option>
-                  </select>
-                  <select 
-                    value={selectedDistrict} 
-                    onChange={(e) => setSelectedDistrict(e.target.value)}
-                    className="p-2 border border-zinc-800 bg-zinc-900 text-xs text-white rounded font-mono"
-                  >
-                    <option value="Kurnool">Kurnool APMC</option>
-                    <option value="Nashik">Nashik APMC</option>
-                    <option value="Kolar">Kolar APMC</option>
-                  </select>
-                </div>
-              </div>
+          <div className="grid sm:grid-cols-3 gap-3 font-mono text-xs">
+            <button
+              type="button"
+              onClick={() => setSentinelStage('ingested')}
+              className={`p-3 rounded-lg border text-left cursor-pointer ${
+                sentinelStage === 'ingested' ? 'border-cyan-500 bg-cyan-500/10 text-white' : 'border-zinc-800 text-zinc-300'
+              }`}
+            >
+              1. Log Ingestion &amp; Incident Creation
+            </button>
+            <button
+              type="button"
+              onClick={() => setSentinelStage('retrieved')}
+              className={`p-3 rounded-lg border text-left cursor-pointer ${
+                sentinelStage === 'retrieved' ? 'border-cyan-500 bg-cyan-500/10 text-white' : 'border-zinc-800 text-zinc-300'
+              }`}
+            >
+              2. Qdrant Runbook Lookup
+            </button>
+            <button
+              type="button"
+              onClick={() => setSentinelStage('reviewed')}
+              className={`p-3 rounded-lg border text-left cursor-pointer ${
+                sentinelStage === 'reviewed' ? 'border-cyan-500 bg-cyan-500/10 text-white' : 'border-zinc-800 text-zinc-300'
+              }`}
+            >
+              3. Recommended Remediation
+            </button>
+          </div>
 
+          <div className="p-4 border border-zinc-800 bg-zinc-950 rounded-xl font-mono text-xs text-zinc-300 space-y-2">
+            {sentinelStage === 'ingested' && (
+              <p>Incoming service error logs create a tracked incident record and push a live update to the triage dashboard.</p>
+            )}
+            {sentinelStage === 'retrieved' && (
+              <p>Agents query Qdrant for matching operational runbooks linked to the incident error signature.</p>
+            )}
+            {sentinelStage === 'reviewed' && (
+              <p>Recommended remediation steps are presented to the engineer on the dashboard. Commands are never auto-executed.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 3. IMAGE CAPTIONING */}
+      {projectId === 'image-captioning' && (
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
+            <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-violet-400" /> Flickr8k Architecture Comparison
+            </h4>
+            <span className="text-xs text-violet-300 bg-violet-500/10 border border-violet-500/20 px-2.5 py-0.5 rounded font-mono">
+              BLEU-4: 17.47 → 22.17
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+            <button
+              type="button"
+              onClick={() => setCaptionArch('cnn-lstm')}
+              className={`p-3 rounded-lg border text-left cursor-pointer ${
+                captionArch === 'cnn-lstm' ? 'border-violet-500 bg-violet-500/10 text-white' : 'border-zinc-800 text-zinc-300'
+              }`}
+            >
+              Baseline: CNN-LSTM (17.47 BLEU-4)
+            </button>
+            <button
+              type="button"
+              onClick={() => setCaptionArch('vit-attn')}
+              className={`p-3 rounded-lg border text-left cursor-pointer ${
+                captionArch === 'vit-attn' ? 'border-violet-500 bg-violet-500/10 text-white' : 'border-zinc-800 text-zinc-300'
+              }`}
+            >
+              ViT / Adaptive Attention (22.17 BLEU-4)
+            </button>
+          </div>
+
+          <div className="p-4 border border-zinc-800 bg-zinc-950 rounded-xl font-sans text-xs text-zinc-300 space-y-2">
+            {captionArch === 'cnn-lstm' ? (
+              <p>
+                <strong>Baseline CNN-LSTM:</strong> Encodes the image into a single global vector and decodes tokens sequentially with an LSTM. Measured corpus BLEU-4 on Flickr8k: <strong>17.47</strong>.
+              </p>
+            ) : (
+              <p>
+                <strong>ViT / Adaptive Attention:</strong> Preserves spatial patch embeddings and applies adaptive attention during decoding. Measured corpus BLEU-4 on Flickr8k: <strong>22.17</strong>.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 4. GITOPS WARROOM */}
+      {projectId === 'gitops' && (
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
+            <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-rose-400" /> GitOps WarRoom Recovery Sandbox
+            </h4>
+            <span className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2.5 py-0.5 rounded font-mono">
+              14 Interactive Scenarios
+            </span>
+          </div>
+
+          <div className="border border-zinc-800 bg-zinc-950 p-4 rounded-xl space-y-3 font-mono text-xs">
+            <div className="text-rose-300 font-bold uppercase tracking-wider">
+              Scenario Sample: Accidental Hard Reset on Release Branch
+            </div>
+            <p className="text-zinc-300 font-sans">
+              Inspect the commit DAG and recover the unreachable commit pointer using reflog commands in the browser sandbox.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={triggerVoiceQuery}
-                disabled={isProcessingVoice}
-                className="w-full py-3 border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                type="button"
+                onClick={() => setResolvedIncident(true)}
+                className="py-2.5 px-4 bg-rose-500/10 border border-rose-500/30 hover:border-rose-400 text-rose-300 font-bold rounded cursor-pointer"
               >
-                <Play className="w-4 h-4" />
-                {isProcessingVoice ? 'Transcribing & Fetching...' : 'Simulate Voice Input (Telugu)'}
+                Run: git reflog && git reset --hard HEAD@&#123;1&#125;
               </button>
-            </div>
-
-            <div className="border border-zinc-900 bg-zinc-950/80 p-4 rounded-xl font-mono text-xs space-y-3">
-              <div className="text-[10px] text-zinc-500 uppercase tracking-widest border-b border-zinc-900 pb-1">
-                Gnani STT Transcription
-              </div>
-              <p className="text-emerald-400 italic font-sans text-sm">"{voiceTranscript}"</p>
-              <div className="border-t border-zinc-900 pt-2 space-y-1.5 text-[11px]">
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">Live Wholesale Modal Price:</span>
-                  <span className="text-white font-bold">₹{mandiOutput.price} / Quintal</span>
+              {resolvedIncident && (
+                <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs">
+                  <CheckCircle2 className="w-4 h-4" /> Commit pointer restored in virtual DAG.
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">SARIMA 7-Day Trend:</span>
-                  <span className="text-emerald-400 font-bold">{mandiOutput.trend}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">Model Grounding Confidence:</span>
-                  <span className="text-zinc-300">{mandiOutput.confidence}%</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* 3. RECALL-OS SANDBOX */}
-      {projectId === 'recallos' && (
+      {/* 5. AGRICAST */}
+      {projectId === 'agricast' && (
         <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
             <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <Database className="w-4 h-4 text-cyan-400" /> Local-First Hybrid Retrieval (BM25 + Cosine)
+              <BarChart2 className="w-4 h-4 text-emerald-400" /> APMC SARIMA Benchmark
             </h4>
-            <span className="text-[10px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              Zero-Cloud Privacy
+            <span className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded font-mono">
+              12.58% MAPE
             </span>
           </div>
 
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <label className="text-xs font-mono text-zinc-400 block">Interactive Query Simulator</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => runHybridSearch(e.target.value)}
-                  placeholder="Enter bug symptom or keyword..."
-                  className="flex-1 p-2.5 border border-zinc-800 bg-zinc-900 text-xs text-white rounded font-mono focus:border-cyan-500 outline-none"
-                />
-              </div>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            {([7, 14, 30] as const).map((h) => (
+              <button
+                key={h}
+                type="button"
+                onClick={() => setForecastHorizon(h)}
+                className={`py-2 px-4 border rounded font-mono text-xs cursor-pointer ${
+                  forecastHorizon === h ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300 font-bold' : 'border-zinc-800 text-zinc-300'
+                }`}
+              >
+                {h}-Day Window
+              </button>
+            ))}
+          </div>
 
-            <div className="border border-zinc-900 rounded-xl overflow-hidden">
-              <table className="w-full text-left font-mono text-xs">
-                <thead className="bg-zinc-950 text-zinc-500 text-[10px] border-b border-zinc-900">
-                  <tr>
-                    <th className="p-3">Memory Node</th>
-                    <th className="p-3">BM25</th>
-                    <th className="p-3">Dense Vector</th>
-                    <th className="p-3">RRF Score</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-900">
-                  {searchResults.map((res) => (
-                    <tr key={res.id} className="hover:bg-zinc-900/30">
-                      <td className="p-3">
-                        <div className="text-white font-bold">{res.title}</div>
-                        <div className="text-[10px] text-zinc-500">{res.id}</div>
-                      </td>
-                      <td className="p-3 text-cyan-400">{res.bm25}</td>
-                      <td className="p-3 text-violet-400">{res.cosine}</td>
-                      <td className="p-3 text-emerald-400 font-bold">{res.rrf}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <div className="border border-zinc-800 bg-black/90 p-6 rounded-xl flex flex-col items-center justify-center font-mono text-center">
+            <div className="text-xs text-zinc-400 uppercase tracking-widest mb-2">SARIMA Benchmark Error</div>
+            <div className="text-3xl font-black text-emerald-400 mb-1">12.58% MAPE</div>
+            <div className="text-xs text-zinc-300">Selected inspection window: {forecastHorizon} days</div>
           </div>
         </div>
       )}
 
-      {/* 4. LOCAL-RAG & MINI-SEMANTIC-SEARCH */}
+      {/* 6. LOCAL-RAG */}
       {projectId === 'localrag' && (
         <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
             <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-violet-400" /> First-Principles NumPy Vector Cosine Engine
+              <Terminal className="w-4 h-4 text-violet-400" /> Cosine Similarity Explorer (Python 3.12 Stack)
             </h4>
-            <span className="text-[10px] text-violet-400 bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              Dot Product / L2 Norm
+            <span className="text-xs text-violet-300 bg-violet-500/10 border border-violet-500/20 px-2.5 py-0.5 rounded font-mono">
+              Hybrid Retrieval
             </span>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-400 block">Vector A (Query) Dimension Modulation</label>
+                <span className="text-xs font-mono text-zinc-300 block">Query Vector Dimensions</span>
                 <div className="flex gap-2">
                   {[0, 1, 2].map((idx) => (
                     <div key={idx} className="flex-1 space-y-1">
-                      <div className="text-[10px] text-zinc-500 font-mono">Dim {idx + 1}</div>
+                      <label htmlFor={`va-${idx}`} className="text-xs text-zinc-400 font-mono block">
+                        Dim {idx + 1}
+                      </label>
                       <input
-                        type="range" min="0" max="1" step="0.1" value={vA[idx]}
+                        id={`va-${idx}`}
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={vA[idx]}
                         onChange={(e) => {
                           const next: [number, number, number] = [...vA];
                           next[idx] = parseFloat(e.target.value);
@@ -410,13 +404,20 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-400 block">Vector B (Document) Dimension Modulation</label>
+                <span className="text-xs font-mono text-zinc-300 block">Document Vector Dimensions</span>
                 <div className="flex gap-2">
                   {[0, 1, 2].map((idx) => (
                     <div key={idx} className="flex-1 space-y-1">
-                      <div className="text-[10px] text-zinc-500 font-mono">Dim {idx + 1}</div>
+                      <label htmlFor={`vb-${idx}`} className="text-xs text-zinc-400 font-mono block">
+                        Dim {idx + 1}
+                      </label>
                       <input
-                        type="range" min="0" max="1" step="0.1" value={vB[idx]}
+                        id={`vb-${idx}`}
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={vB[idx]}
                         onChange={(e) => {
                           const next: [number, number, number] = [...vB];
                           next[idx] = parseFloat(e.target.value);
@@ -431,200 +432,119 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
               </div>
             </div>
 
-            <div className="border border-zinc-900 bg-zinc-950 p-4 rounded-xl flex flex-col justify-center items-center text-center font-mono">
-              <div className="text-xs text-zinc-500 uppercase tracking-widest mb-2">Computed Cosine Similarity</div>
-              <div className="text-4xl font-black text-violet-400 mb-2">
-                {cosineScore.toFixed(4)}
-              </div>
-              <div className="text-xs text-zinc-400 max-w-xs">
-                {cosineScore > 0.85 ? 'High semantic grounding match (Eligible for RAG prompt injection)' :
-                 cosineScore > 0.60 ? 'Moderate semantic correlation' : 'Low semantic correlation (Filtered out by threshold)'}
+            <div className="border border-zinc-800 bg-zinc-950 p-4 rounded-xl flex flex-col justify-center items-center text-center font-mono">
+              <div className="text-xs text-zinc-400 uppercase tracking-widest mb-2">Computed Cosine Similarity</div>
+              <div className="text-4xl font-black text-violet-300 mb-2">{cosineScore.toFixed(4)}</div>
+              <div className="text-xs text-zinc-300 max-w-xs">
+                Combined with lexical search in the Python 3.12 hybrid retrieval pipeline.
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* 5. AEGIS-AI SANDBOX */}
-      {projectId === 'aegis' && (
+      {/* 7. RECALL-OS */}
+      {projectId === 'recallos' && (
         <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
             <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-cyan-400" /> Clean Architecture Dependency Inspector
+              <Database className="w-4 h-4 text-cyan-400" /> SQLite + Hybrid RRF Index
             </h4>
-            <span className="text-[10px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              Strict Layer Inversion
+            <span className="text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded font-mono">
+              Prototype
             </span>
           </div>
-
-          <div className="grid md:grid-cols-4 gap-2 font-mono text-xs">
-            {[
-              { id: 'entity', label: '1. Domain Entities', desc: 'Core business types & enterprise invariants' },
-              { id: 'usecase', label: '2. Use-Case Interactors', desc: 'Application orchestrations & model interfaces' },
-              { id: 'adapter', label: '3. Interface Adapters', desc: 'Controllers, presenters, & gateway mocks' },
-              { id: 'framework', label: '4. Frameworks & Drivers', desc: 'React 19, FastAPI, Google GenAI SDK' }
-            ].map((layer) => (
-              <button
-                key={layer.id}
-                onClick={() => setActiveLayer(layer.id as any)}
-                className={`p-3 border rounded-lg text-left transition-all ${
-                  activeLayer === layer.id 
-                    ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300' 
-                    : 'border-zinc-900 bg-zinc-950/60 text-zinc-500 hover:text-zinc-300'
-                }`}
-              >
-                <div className="font-bold text-white mb-1">{layer.label}</div>
-                <div className="text-[10px] leading-tight">{layer.desc}</div>
-              </button>
-            ))}
-          </div>
-
-          <div className="border border-zinc-900 bg-zinc-950/80 p-4 rounded-xl font-mono text-xs text-zinc-400 space-y-2">
-            <div className="text-white font-bold uppercase tracking-wider text-[11px]">
-              Dependency Rule Check: Inner layers know NOTHING about outer layers.
-            </div>
-            <p>
-              When Google GenAI or OpenAI updates their SDK signature, only <span className="text-cyan-400 font-bold">Layer 4 (ModelGateway Adapter)</span> is touched. The entire test suite and domain rules remain completely untouched and green.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* 6. AGRICAST-AI SANDBOX */}
-      {projectId === 'agricast' && (
-        <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
-            <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-emerald-400" /> APMC Time-Series Forecasting Horizon
-            </h4>
-            <span className="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              SARIMA Seasonality
-            </span>
-          </div>
-
-          <div className="flex gap-2">
-            {[7, 14, 30].map((h) => (
-              <button
-                key={h}
-                onClick={() => setForecastHorizon(h as any)}
-                className={`py-2 px-4 border rounded font-mono text-xs ${
-                  forecastHorizon === h ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold' : 'border-zinc-800 text-zinc-500'
-                }`}
-              >
-                {h}-Day Forecast
-              </button>
-            ))}
-          </div>
-
-          <div className="border border-zinc-900 bg-black/90 p-6 rounded-xl flex flex-col items-center justify-center font-mono">
-            <div className="text-[10px] text-zinc-500 uppercase tracking-widest mb-3">Model Residual Error (MAPE)</div>
-            <div className="text-3xl font-black text-emerald-400 mb-1">7.8% MAPE</div>
-            <div className="text-xs text-zinc-400">95% Confidence Band: ₹1,680 - ₹1,990 / Quintal</div>
-          </div>
-        </div>
-      )}
-
-      {/* 7. GITOPS-WARROOM SANDBOX */}
-      {projectId === 'gitops' && (
-        <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
-            <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-rose-400" /> Forward Deployed Engineer Incident Triage
-            </h4>
-            <span className="text-[10px] text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              Production Git Disaster
-            </span>
-          </div>
-
-          <div className="border border-zinc-900 bg-zinc-950 p-4 rounded-xl space-y-3 font-mono text-xs">
-            <div className="text-rose-400 font-bold uppercase tracking-wider">
-              [CRITICAL OUTAGE] Production Hotfix Overwritten by Accidental Reset
-            </div>
-            <p className="text-zinc-400">
-              Customer deployment pipeline failed at 02:00 UTC. HEAD was forcefully reset to 3 commits prior.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setResolvedIncident(true)}
-                className="py-2.5 px-4 bg-rose-500/10 border border-rose-500/30 hover:border-rose-500 text-rose-400 font-bold rounded cursor-pointer"
-              >
-                Execute: git reflog && git reset --hard HEAD@&#123;1&#125;
-              </button>
-              {resolvedIncident && (
-                <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs animate-fade-in">
-                  <CheckCircle2 className="w-4 h-4" /> Commit recovered! Production pipeline green.
-                </div>
-              )}
+          <div className="space-y-3 font-mono text-xs">
+            <label htmlFor="recall-query" className="text-zinc-300 block">
+              Sample Query Input
+            </label>
+            <input
+              id="recall-query"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full p-2.5 border border-zinc-800 bg-zinc-900 text-xs text-white rounded font-mono focus:border-cyan-500 outline-none"
+            />
+            <div className="p-4 border border-zinc-800 bg-zinc-950 rounded-xl text-zinc-300">
+              Querying <span className="text-cyan-300 font-bold">"{searchQuery || '...'}"</span> merges SQLite FTS5 full-text matches with dense vector ranks via Reciprocal Rank Fusion (RRF).
             </div>
           </div>
         </div>
       )}
 
-      {/* 8. GRADIENT-DESCENT-PLAYGROUND SANDBOX */}
-      {projectId === 'gradient' && (
+      {/* 8. VOICEKISAN */}
+      {projectId === 'voicekisan' && (
         <div className="flex flex-col gap-5">
-          <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-900 pb-3">
             <h4 className="text-sm font-bold text-white uppercase flex items-center gap-2">
-              <Target className="w-4 h-4 text-amber-400" /> Loss Surface Convergence Simulator
+              <Leaf className="w-4 h-4 text-emerald-400" /> Regional Voice-to-Advisory Prototype
             </h4>
-            <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded uppercase font-mono">
-              SGD / Momentum / Adam
+            <span className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded font-mono">
+              Prototype
             </span>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-400 block">Optimizer Algorithm</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['sgd', 'momentum', 'adam'] as const).map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => { setOptimizerType(opt); resetOptimizer(); }}
-                      className={`py-2 border text-xs font-mono rounded uppercase ${
-                        optimizerType === opt ? 'border-amber-500 bg-amber-500/10 text-amber-400 font-bold' : 'border-zinc-800 text-zinc-500'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-zinc-500">Learning Rate (alpha)</span>
-                  <span className="text-amber-400 font-bold">{learningRate}</span>
-                </div>
-                <input
-                  type="range" min="0.01" max="0.3" step="0.01" value={learningRate}
-                  onChange={(e) => setLearningRate(parseFloat(e.target.value))}
-                  className="w-full accent-amber-500"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={stepOptimizer}
-                  className="flex-1 py-2.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono font-bold text-xs uppercase rounded flex items-center justify-center gap-2 cursor-pointer"
+          <div className="grid md:grid-cols-2 gap-4 font-mono text-xs">
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  aria-label="Select crop"
+                  value={selectedCrop}
+                  onChange={(e) => setSelectedCrop(e.target.value)}
+                  className="p-2 border border-zinc-800 bg-zinc-900 text-xs text-white rounded"
                 >
-                  <Play className="w-4 h-4" /> Step Iteration
-                </button>
-                <button
-                  onClick={resetOptimizer}
-                  className="p-2.5 border border-zinc-800 text-zinc-400 hover:text-white rounded cursor-pointer"
+                  <option value="tomato">Tomato</option>
+                  <option value="onion">Onion</option>
+                  <option value="chilli">Chilli</option>
+                  <option value="potato">Potato</option>
+                </select>
+                <select
+                  aria-label="Select APMC market"
+                  value={selectedDistrict}
+                  onChange={(e) => setSelectedDistrict(e.target.value)}
+                  className="p-2 border border-zinc-800 bg-zinc-900 text-xs text-white rounded"
                 >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
+                  <option value="Kurnool">Kurnool APMC</option>
+                  <option value="Nashik">Nashik APMC</option>
+                  <option value="Kolar">Kolar APMC</option>
+                </select>
               </div>
+              <button
+                type="button"
+                onClick={runVoiceLookup}
+                className="w-full py-2.5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-bold rounded cursor-pointer"
+              >
+                Preview Pipeline Flow
+              </button>
             </div>
-
-            <div className="border border-zinc-900 bg-black/90 p-4 rounded-xl font-mono text-xs flex flex-col justify-center items-center text-center">
-              <div className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">Iteration Step {gdStep}</div>
-              <div className="text-3xl font-black text-amber-400 mb-1">Loss: {currentLoss}</div>
-              <div className="text-zinc-500 text-[10px]">Coordinates: ({currentCoord[0].toFixed(3)}, {currentCoord[1].toFixed(3)})</div>
+            <div className="p-4 border border-zinc-800 bg-zinc-950 rounded-xl text-zinc-300 font-sans">
+              {voiceOutput}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 9. STUDY BUDDY */}
+      {projectId === 'study-buddy' && (
+        <div className="p-5 border border-zinc-800 bg-zinc-950 rounded-xl font-sans text-xs text-zinc-300 space-y-2">
+          <div className="flex items-center gap-2 font-mono font-bold text-violet-300 uppercase">
+            <BookOpen className="w-4 h-4" /> Study Buddy Pipeline Overview
+          </div>
+          <p>
+            Parses PDF and DOCX syllabus files client-side with PDF.js and Mammoth, generates structured study plans and quizzes via Gemini API, and stores progress in Supabase PostgreSQL.
+          </p>
+        </div>
+      )}
+
+      {/* 10. SPECFORGE */}
+      {projectId === 'specforge' && (
+        <div className="p-5 border border-zinc-800 bg-zinc-950 rounded-xl font-sans text-xs text-zinc-300 space-y-2">
+          <div className="flex items-center gap-2 font-mono font-bold text-amber-300 uppercase">
+            <Target className="w-4 h-4" /> SpecForge — In Progress
+          </div>
+          <p>
+            Active development: structured specification and engineering workflow prototype. Benchmarks and deployment details will be added once stabilized.
+          </p>
         </div>
       )}
     </div>

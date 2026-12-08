@@ -1,0 +1,73 @@
+// frontend/src/components/CommunitySection.tsx
+import { Users, Cpu, ChevronRight } from 'lucide-react';
+import { communityAndHackathons } from '../utils/profileData';
+
+const themeStyles: Record<string, { border: string; badge: string; text: string }> = {
+  emerald: {
+    border: 'hover:border-emerald-500/40',
+    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    text: 'text-emerald-400'
+  },
+  cyan: {
+    border: 'hover:border-cyan-500/40',
+    badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+    text: 'text-cyan-400'
+  }
+};
+
+export default function CommunitySection() {
+  return (
+    <div className="grid md:grid-cols-2 gap-6">
+      {communityAndHackathons.map((item) => {
+        const style = themeStyles[item.themeColor] || themeStyles.cyan;
+        const Icon = item.type === 'Community Role' ? Users : Cpu;
+
+        return (
+          <article
+            key={item.id}
+            className={`p-6 border border-zinc-800 bg-zinc-950/75 rounded-2xl flex flex-col justify-between transition-colors ${style.border}`}
+          >
+            <div>
+              <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-zinc-900">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+                    <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white tracking-tight">{item.title}</h3>
+                    <p className="text-xs font-mono text-zinc-300">
+                      {item.organization} • {item.period}
+                    </p>
+                  </div>
+                </div>
+                <span className={`text-xs font-mono px-2.5 py-0.5 rounded-full border font-semibold shrink-0 ${style.badge}`}>
+                  {item.type}
+                </span>
+              </div>
+
+              <ul className="space-y-2.5 text-xs md:text-sm font-sans text-zinc-300 leading-relaxed mb-5">
+                {item.highlights.map((h, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-3 border-t border-zinc-900 mt-auto">
+              {item.stack.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-0.5 text-xs font-mono rounded bg-zinc-900 border border-zinc-800 text-zinc-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}

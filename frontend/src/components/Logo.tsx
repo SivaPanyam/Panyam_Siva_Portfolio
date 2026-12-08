@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 
 interface LogoProps {
   variant?: 'icon' | 'full' | 'blueprint';
@@ -27,7 +27,7 @@ export const Logo: React.FC<LogoProps> = ({
   const calculatedWidth = width || (variant === 'full' ? size * 4 : size);
 
   // Framer Motion Animation Variants
-  const outerOrbitRotation: any = {
+  const outerOrbitRotation: Variants = {
     animate: {
       rotate: animated ? 360 : 0,
       transition: {
@@ -47,7 +47,7 @@ export const Logo: React.FC<LogoProps> = ({
     },
   };
 
-  const innerOrbitRotation: any = {
+  const innerOrbitRotation: Variants = {
     animate: {
       rotate: animated ? -360 : 0,
       transition: {
@@ -67,7 +67,7 @@ export const Logo: React.FC<LogoProps> = ({
     },
   };
 
-  const coreBreathing: any = {
+  const coreBreathing: Variants = {
     animate: {
       scale: animated ? [1, 1.15, 1] : 1,
       opacity: animated ? [0.8, 1, 0.8] : 0.9,
@@ -87,7 +87,7 @@ export const Logo: React.FC<LogoProps> = ({
     },
   };
 
-  const meshPulsing: any = {
+  const meshPulsing: Variants = {
     animate: {
       opacity: animated ? [0.65, 0.95, 0.65] : 0.8,
       scale: animated ? [0.98, 1.02, 0.98] : 1,
@@ -345,7 +345,7 @@ export const Logo: React.FC<LogoProps> = ({
               <line x1="0" y1="230" x2="680" y2="230" stroke="var(--secondary)" stroke-width="0.5" opacity="0.25" />
               <circle cx="10" cy="230" r="1.5" fill="var(--primary)" />
               <circle cx="670" cy="230" r="1.5" fill="var(--primary)" />
-              <text x="24" y="244" className="blueprint-text" style={{ fontFamily: 'ui-monospace, monospace', fontSize: '8px', fill: 'var(--secondary)', letterSpacing: '2px', opacity: 0.5 }}>SYS_GATEWAY_STABLE: Bangalore/Bengaluru Node</text>
+              <text x="24" y="244" className="blueprint-text" style={{ fontFamily: 'ui-monospace, monospace', fontSize: '8px', fill: 'var(--secondary)', letterSpacing: '2px', opacity: 0.5 }}>SYS_GATEWAY_STABLE: Bengaluru Node</text>
             </g>
           </g>
         )}

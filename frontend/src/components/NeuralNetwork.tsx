@@ -1,5 +1,5 @@
 // frontend/src/components/NeuralNetwork.tsx
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -24,19 +24,26 @@ interface NeuralNetworkProps {
   pulseColor?: string;
   pulseCount?: number;
   interactive?: boolean;
+  reducedMotion?: boolean;
 }
 
 const MOUSE_INFLUENCE_RADIUS = 5.5;
 const MOUSE_GRAVITY = 0.08;
 
+function seededValue(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
   particleCount,
   proximityThreshold,
   pointColor = '#ffffff',
-  lineColor = '#52525b',  // balanced zinc-600
+  lineColor = '#52525b',
   pulseColor = '#ffffff',
   pulseCount,
   interactive = true,
+  reducedMotion = false
 }) => {
   const pointsRef = useRef<THREE.Points>(null);
   const linesRef = useRef<THREE.LineSegments>(null);
@@ -45,7 +52,7 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
   const { viewport } = useThree();
 
   const isMobile = useMemo(() => typeof window !== 'undefined' && window.innerWidth < 768, []);
-  
+
   const PARTICLE_COUNT = useMemo(() => particleCount || (isMobile ? 40 : 85), [particleCount, isMobile]);
   const PROXIMITY_THRESHOLD = useMemo(() => proximityThreshold || (isMobile ? 3.8 : 3.4), [proximityThreshold, isMobile]);
   const maxLineConnections = useMemo(() => (isMobile ? 120 : 260), [isMobile]);
@@ -54,77 +61,72 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
   const mouse3D = useRef(new THREE.Vector3());
   const forceDirection = useRef(new THREE.Vector3());
   const tempPulseVector = useRef(new THREE.Vector3());
+  const nodesRef = useRef<Node[]>([]);
+  const pulsesDataRef = useRef<PulseSignal[]>([]);
 
-  // Create persistent nodes with bounded floating physics centered in camera view
-  const nodes = useMemo(() => {
-    const temp: Node[] = [];
+  const initialPointsPositions = useMemo(() => {
+    const arr = new Float32Array(PARTICLE_COUNT * 3);
     const boundaryX = viewport.width * 0.95;
     const boundaryY = viewport.height * 0.95;
-    
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      arr[i * 3] = (seededValue(i * 3 + 1) - 0.5) * boundaryX;
+      arr[i * 3 + 1] = (seededValue(i * 3 + 2) - 0.5) * boundaryY;
+      arr[i * 3 + 2] = (seededValue(i * 3 + 3) - 0.5) * 3;
+    }
+    return arr;
+  }, [PARTICLE_COUNT, viewport.width, viewport.height]);
+
+  const initialLinePositions = useMemo(() => new Float32Array(maxLineConnections * 2 * 3), [maxLineConnections]);
+  const initialPulsePositions = useMemo(() => new Float32Array(PULSE_COUNT * 3), [PULSE_COUNT]);
+
+  useEffect(() => {
+    const boundaryX = viewport.width * 0.95;
+    const boundaryY = viewport.height * 0.95;
+    const nextNodes: Node[] = [];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const pos = new THREE.Vector3(
-        (Math.random() - 0.5) * boundaryX,
-        (Math.random() - 0.5) * boundaryY,
-        (Math.random() - 0.5) * 3
+        (seededValue(i * 3 + 1) - 0.5) * boundaryX,
+        (seededValue(i * 3 + 2) - 0.5) * boundaryY,
+        (seededValue(i * 3 + 3) - 0.5) * 3
       );
       const vel = new THREE.Vector3(
-        (Math.random() - 0.5) * 0.008,
-        (Math.random() - 0.5) * 0.008,
-        (Math.random() - 0.5) * 0.006
+        (seededValue(i * 7 + 11) - 0.5) * 0.008,
+        (seededValue(i * 7 + 13) - 0.5) * 0.008,
+        (seededValue(i * 7 + 17) - 0.5) * 0.006
       );
-      temp.push({
-        pos,
-        vel,
-        originalPos: pos.clone()
-      });
+      nextNodes.push({ pos, vel, originalPos: pos.clone() });
     }
-    return temp;
-  }, [viewport, PARTICLE_COUNT]);
+    nodesRef.current = nextNodes;
 
-  const pointsPositions = useMemo(() => {
-    const arr = new Float32Array(PARTICLE_COUNT * 3);
-    nodes.forEach((n, idx) => {
-      arr[idx * 3] = n.pos.x;
-      arr[idx * 3 + 1] = n.pos.y;
-      arr[idx * 3 + 2] = n.pos.z;
-    });
-    return arr;
-  }, [nodes, PARTICLE_COUNT]);
-
-  const linePositions = useMemo(() => new Float32Array(maxLineConnections * 2 * 3), [maxLineConnections]);
-  const pulsePositions = useMemo(() => new Float32Array(PULSE_COUNT * 3), [PULSE_COUNT]);
-
-  const activePulses = useMemo(() => {
-    const temp: PulseSignal[] = [];
+    const nextPulses: PulseSignal[] = [];
     for (let i = 0; i < PULSE_COUNT; i++) {
-      const start = Math.floor(Math.random() * PARTICLE_COUNT);
-      temp.push({
-        start,
-        end: Math.floor(Math.random() * PARTICLE_COUNT),
-        progress: Math.random(),
-        speed: 0.005 + Math.random() * 0.01,
+      nextPulses.push({
+        start: Math.floor(seededValue(i * 5 + 1) * PARTICLE_COUNT),
+        end: Math.floor(seededValue(i * 5 + 2) * PARTICLE_COUNT),
+        progress: seededValue(i * 5 + 3),
+        speed: 0.005 + seededValue(i * 5 + 4) * 0.01
       });
     }
-    return temp;
-  }, [PULSE_COUNT, PARTICLE_COUNT]);
+    pulsesDataRef.current = nextPulses;
+  }, [PARTICLE_COUNT, PULSE_COUNT, viewport.width, viewport.height]);
 
   useFrame((state) => {
+    if (reducedMotion) return;
+    const nodes = nodesRef.current;
+    const activePulses = pulsesDataRef.current;
+    if (nodes.length === 0) return;
+
     const { pointer } = state;
-    
+    const time = state.clock.getElapsedTime();
+
     if (groupRef.current) {
-      const time = state.clock.getElapsedTime();
-      // Gentle floating oscillation without flipping nodes behind camera
       groupRef.current.rotation.y = Math.sin(time * 0.1) * 0.08;
       groupRef.current.rotation.x = Math.cos(time * 0.08) * 0.05;
     }
-    
+
     const m3D = mouse3D.current;
     if (interactive) {
-      m3D.set(
-        pointer.x * (viewport.width / 2),
-        pointer.y * (viewport.height / 2),
-        0
-      );
+      m3D.set(pointer.x * (viewport.width / 2), pointer.y * (viewport.height / 2), 0);
     } else {
       m3D.set(9999, 9999, 9999);
     }
@@ -132,11 +134,8 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
     const boundaryX = viewport.width * 0.9;
     const boundaryY = viewport.height * 0.9;
 
-    // 1. Continuous smooth particle motion (never vanishes)
     nodes.forEach((node) => {
       node.pos.add(node.vel);
-
-      const time = state.clock.getElapsedTime();
       node.pos.x += Math.sin(time * 0.8 + node.originalPos.y) * 0.0015;
       node.pos.y += Math.cos(time * 0.8 + node.originalPos.x) * 0.0015;
 
@@ -150,7 +149,6 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
         }
       }
 
-      // Smooth bounce inside viewport boundary
       if (Math.abs(node.pos.x) > boundaryX) {
         node.vel.x *= -1;
         node.pos.x = Math.sign(node.pos.x) * boundaryX;
@@ -165,7 +163,6 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
       }
     });
 
-    // 2. Update Points attributes
     if (pointsRef.current) {
       const positionAttr = pointsRef.current.geometry.attributes.position as THREE.BufferAttribute;
       nodes.forEach((node, idx) => {
@@ -174,89 +171,67 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
       positionAttr.needsUpdate = true;
     }
 
-    // 3. Update dynamic connection lines
-    let lineIdx = 0;
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      for (let j = i + 1; j < PARTICLE_COUNT; j++) {
-        if (lineIdx >= maxLineConnections) break;
-
-        const n1 = nodes[i];
-        const n2 = nodes[j];
-        const dist = n1.pos.distanceTo(n2.pos);
-
-        if (dist < PROXIMITY_THRESHOLD) {
-          linePositions[lineIdx * 6] = n1.pos.x;
-          linePositions[lineIdx * 6 + 1] = n1.pos.y;
-          linePositions[lineIdx * 6 + 2] = n1.pos.z;
-
-          linePositions[lineIdx * 6 + 3] = n2.pos.x;
-          linePositions[lineIdx * 6 + 4] = n2.pos.y;
-          linePositions[lineIdx * 6 + 5] = n2.pos.z;
-
-          lineIdx++;
-        }
-      }
-    }
-
-    for (let i = lineIdx; i < maxLineConnections; i++) {
-      for (let offset = 0; offset < 6; offset++) {
-        linePositions[i * 6 + offset] = 0;
-      }
-    }
-
     if (linesRef.current) {
       const linePosAttr = linesRef.current.geometry.attributes.position as THREE.BufferAttribute;
+      let lineIdx = 0;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          if (lineIdx >= maxLineConnections) break;
+          const n1 = nodes[i];
+          const n2 = nodes[j];
+          if (n1.pos.distanceTo(n2.pos) < PROXIMITY_THRESHOLD) {
+            linePosAttr.setXYZ(lineIdx * 2, n1.pos.x, n1.pos.y, n1.pos.z);
+            linePosAttr.setXYZ(lineIdx * 2 + 1, n2.pos.x, n2.pos.y, n2.pos.z);
+            lineIdx++;
+          }
+        }
+      }
+      for (let i = lineIdx; i < maxLineConnections; i++) {
+        linePosAttr.setXYZ(i * 2, 0, 0, 0);
+        linePosAttr.setXYZ(i * 2 + 1, 0, 0, 0);
+      }
       linePosAttr.needsUpdate = true;
     }
 
-    // 4. Update dynamic signal pulses
-    activePulses.forEach((pulse, idx) => {
-      pulse.progress += pulse.speed;
-      
-      if (pulse.progress >= 1) {
-        pulse.progress = 0;
-        pulse.start = Math.floor(Math.random() * PARTICLE_COUNT);
-        
-        let found = false;
-        const startNode = nodes[pulse.start];
-        for (let k = 0; k < 6; k++) {
-          const candidate = Math.floor(Math.random() * PARTICLE_COUNT);
-          if (candidate !== pulse.start && startNode.pos.distanceTo(nodes[candidate].pos) < PROXIMITY_THRESHOLD) {
-            pulse.end = candidate;
-            found = true;
-            break;
-          }
-        }
-        if (!found) {
-          pulse.end = Math.floor(Math.random() * PARTICLE_COUNT);
-        }
-      }
-
-      const startNode = nodes[pulse.start];
-      const endNode = nodes[pulse.end];
-      const vec = tempPulseVector.current;
-      vec.lerpVectors(startNode.pos, endNode.pos, pulse.progress);
-      
-      pulsePositions[idx * 3] = vec.x;
-      pulsePositions[idx * 3 + 1] = vec.y;
-      pulsePositions[idx * 3 + 2] = vec.z;
-    });
-
     if (pulsesRef.current) {
       const pulsePosAttr = pulsesRef.current.geometry.attributes.position as THREE.BufferAttribute;
+      activePulses.forEach((pulse, idx) => {
+        pulse.progress += pulse.speed;
+        if (pulse.progress >= 1) {
+          pulse.progress = 0;
+          pulse.start = (pulse.start + 7) % nodes.length;
+          let found = false;
+          const startNode = nodes[pulse.start];
+          for (let k = 1; k <= 6; k++) {
+            const candidate = (pulse.start + k * 5) % nodes.length;
+            if (candidate !== pulse.start && startNode.pos.distanceTo(nodes[candidate].pos) < PROXIMITY_THRESHOLD) {
+              pulse.end = candidate;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            pulse.end = (pulse.start + 1) % nodes.length;
+          }
+        }
+
+        const startNode = nodes[pulse.start];
+        const endNode = nodes[pulse.end];
+        if (startNode && endNode) {
+          const vec = tempPulseVector.current;
+          vec.lerpVectors(startNode.pos, endNode.pos, pulse.progress);
+          pulsePosAttr.setXYZ(idx, vec.x, vec.y, vec.z);
+        }
+      });
       pulsePosAttr.needsUpdate = true;
     }
   });
 
   return (
     <group ref={groupRef}>
-      {/* 3D Node points */}
       <points ref={pointsRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[pointsPositions, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[initialPointsPositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
           color={pointColor}
@@ -267,29 +242,16 @@ export const NeuralNetwork: React.FC<NeuralNetworkProps> = ({
         />
       </points>
 
-      {/* 3D dynamic connection lines */}
       <lineSegments ref={linesRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[linePositions, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[initialLinePositions, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial
-          color={lineColor}
-          transparent
-          opacity={0.35}
-          linewidth={1}
-        />
+        <lineBasicMaterial color={lineColor} transparent opacity={0.35} linewidth={1} />
       </lineSegments>
 
-      {/* Energetic pulses flowing through the network */}
       <points ref={pulsesRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[pulsePositions, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[initialPulsePositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
           color={pulseColor}

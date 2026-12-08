@@ -1,7 +1,7 @@
 // frontend/src/utils/commandRegistry.ts
 import React from 'react';
 import { portfolioProjects } from './projectData';
-import { skillCategories, experienceTimeline } from './profileData';
+import { skillCategories, experienceTimeline, educationList } from './profileData';
 import { resolvePath, type VFSNode } from './virtualFileSystem';
 import { queryKnowledgeIndex } from './neuralSearchEngine';
 
@@ -55,15 +55,14 @@ ${list}
 [SYSTEM TOOLS]
   agent, query, neofetch   - AI agent simulator & semantic RAG search
   ping, clear, projects    - Telemetry and system diagnostics
-[EASTER EGGS]
-  sudo hire siva, rm -rf / - Root access overrides
+[SHORTCUTS]
+  sudo hire siva, rm -rf / - Shell Easter eggs
 
 [TIP] Try: "agent run" or "query agentbench" or "cat bio.md"
 `;
     }
   },
 
-  // 1. FILESYSTEM: PWD
   query: {
     name: 'query',
     description: 'Executes zero-API BM25 semantic query across portfolio index.',
@@ -71,7 +70,7 @@ ${list}
     execute: async (args) => {
       const q = args.join(' ').trim();
       if (!q) {
-        return 'Usage: query <term> (e.g., query consensus or query react)';
+        return 'Usage: query <term> (e.g., query agentbench or query flickr8k)';
       }
       const res = queryKnowledgeIndex(q);
       return `
@@ -96,7 +95,6 @@ ${res.doc.directAnswer}
     }
   },
 
-  // 2. FILESYSTEM: LS / DIR
   ls: {
     name: 'ls',
     description: 'Lists files and directories in current or target path.',
@@ -134,15 +132,10 @@ ${res.doc.directAnswer}
         return `total ${entries.length * 4}\n` + lines.join('\n');
       }
 
-      const formatted = entries.map(e => {
-        return e.type === 'dir' ? `${e.name}/` : e.name;
-      }).join('    ');
-
-      return formatted;
+      return entries.map(e => (e.type === 'dir' ? `${e.name}/` : e.name)).join('    ');
     }
   },
 
-  // 3. FILESYSTEM: CD
   cd: {
     name: 'cd',
     description: 'Change directory in the virtual filesystem.',
@@ -164,7 +157,6 @@ ${res.doc.directAnswer}
     }
   },
 
-  // 4. FILESYSTEM: CAT
   cat: {
     name: 'cat',
     description: 'Concatenate and display content of files.',
@@ -187,7 +179,6 @@ ${res.doc.directAnswer}
     }
   },
 
-  // 5. FILESYSTEM: TREE
   tree: {
     name: 'tree',
     description: 'Generates a recursive directory tree visualization.',
@@ -213,7 +204,6 @@ ${res.doc.directAnswer}
     }
   },
 
-  // 6. NEOFETCH
   neofetch: {
     name: 'neofetch',
     description: 'Displays system information with stylized ASCII monogram.',
@@ -221,29 +211,21 @@ ${res.doc.directAnswer}
       return `
   ███████╗██╗██╗   ██╗ █████╗     siva@neural-os
   ██╔════╝██║██║   ██║██╔══██╗    ---------------
-  ███████╗██║██║   ██║███████║    OS: NeuralOS 1.2 x86_64 (Edge Bengaluru)
-  ╚════██║██║╚██╗ ██╔╝██╔══██║    Host: Siva Panyam Portfolio Node
-  ███████║██║ ╚████╔╝ ██║  ██║    Kernel: 6.8.0-neural-rt-edge
-  ╚══════╝╚═╝  ╚═══╝  ╚═╝  ╚═╝    Uptime: 99.98% SLA (Active)
-                                  Shell: neural-sh (vfs v1.2)
-  ██████╗  █████╗ ███╗   ██╗      Resolution: 1920x1080 @ 60fps WebGL
-  ██╔══██╗██╔══██╗████╗  ██║      DE: Cyberpunk Glass HUD
-  ██████╔╝███████║██╔██╗ ██║      Theme: Dark Terminal Neon (#39ff14)
-  ██╔═══╝ ██╔══██║██║╚██╗██║      CPU: WebAssembly Raft Virtual Core @ 3.4GHz
-  ██║     ██║  ██║██║ ╚████║      Memory: 412MB / 1024MB (Low footprint)
-  ╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝      Stack: React 19, TypeScript 6, Three.js, Vite
-                                  AI Core: Heuristic Intent Router (0-API latency)
+  ███████╗██║██║   ██║███████║    OS: NeuralOS 1.2 (Bengaluru)
+  ╚════██║██║╚██╗ ██╔╝██╔══██║    Host: panyam-siva-portfolio.vercel.app
+  ███████║██║ ╚████╔╝ ██║  ██║    Shell: neural-sh (vfs v1.2)
+  ╚══════╝╚═╝  ╚═══╝  ╚═╝  ╚═╝    Stack: React 19, TypeScript, Three.js, Vite
+                                  Focus: Python APIs, Full-Stack Apps, LLM Agents
 `;
     }
   },
 
-  // 7. PING
   ping: {
     name: 'ping',
-    description: 'Simulates network latency round-trip to edge endpoints.',
+    description: 'Simulates local loop latency check.',
     usage: 'ping [host]',
     execute: async (args) => {
-      const host = args[0] || 'bengaluru.edge.sivapanyam.dev';
+      const host = args[0] || 'panyam-siva-portfolio.vercel.app';
       return `
 PING ${host} (127.0.0.1): 56 data bytes
 64 bytes from 127.0.0.1: icmp_seq=0 ttl=64 time=18.421 ms
@@ -252,119 +234,108 @@ PING ${host} (127.0.0.1): 56 data bytes
 
 --- ${host} ping statistics ---
 3 packets transmitted, 3 packets received, 0.0% packet loss
-round-trip min/avg/max = 17.892/18.472/19.104 ms
-Status: Edge pipeline nominal [Latency < 20ms].
 `;
     }
   },
 
-  // 8. ABOUT
   about: {
     name: 'about',
-    description: 'Queries background credentials and diagnostic profile of Siva Panyam.',
+    description: 'Queries background and engineering profile of Siva Panyam.',
     execute: async () => {
       return `
-PROFILE TELEMETRY: SIVA PANYAM
+PROFILE // SIVA PANYAM
 ===================================================
-ROLE: AI Engineer & Full Stack Architect
-LOCATION: Bangalore, India // Edge Node
-FOCUS: generative_ai // system_concurrency // robust_frontends
-
-"I bridge the gap between heavy deep learning backends and highly interactive, performant web applications. My work focuses on offloading expensive telemetry processes to distributed nodes, standardizing robust vector-RAG infrastructures, and crafting sleek developer-focused user workspaces."
-
-Core philosophy: "Build simple code structures to solve extremely complex data-flow problems."
+ROLE: Software Trainee Engineer @ XCEL Corp
+LOCATION: Bengaluru, India
+SUMMARY: I build and test Python APIs, full-stack apps, and LLM agent workflows.
+OPEN TO: AI and software engineering internships.
+EDUCATION: B.E. in Computer Science and Engineering, T. John Institute of Technology (8.78 / 10 CGPA)
 `;
     }
   },
 
-  // 9. RESUME
   resume: {
     name: 'resume',
     description: 'Fetches the structured CV profile including education and milestones.',
     execute: async () => {
+      const edu = educationList[0];
       return `
-CURRICULUM VITAE // SIVA PANYAM // AI Engineer & Software Trainee Engineer
+CURRICULUM VITAE // SIVA PANYAM // AI & Software Engineering
 ===================================================
-Location: Bengaluru, Karnataka | Contact: sivapanyam1@gmail.com
-Phone: +91 9742999635 | GitHub: github.com/SivaPanyam | LinkedIn: linkedin.com/in/panyam-siva
+Location: Bengaluru, Karnataka, India | Email: sivapanyam1@gmail.com
+Portfolio: https://panyam-siva-portfolio.vercel.app
+GitHub: https://github.com/SivaPanyam | LinkedIn: https://www.linkedin.com/in/siva-panyam-587268290/
 
 SUMMARY:
-Penultimate-year B.E. Computer Science and Engineering student (graduating 2027) 
-experienced in architecting and shipping production-grade Python AI systems, hybrid RAG 
-pipelines, and multi-agent workflows on Google Cloud.
+Software Trainee Engineer in Bengaluru building and testing Python APIs, full-stack apps, and LLM agent workflows. Open to AI and software engineering internships.
 
-CURRENT ROLE:
+EXPERIENCE:
 * Software Trainee Engineer @ XCEL Corp (Sep 2026 – Present, Bengaluru)
-  - Enterprise REST API integrations, strict JSON schemas, edge-case failure testing.
-  - Root-cause debugging for production defects and automated regression testing.
-
-INTERNSHIP:
+  - Enterprise REST API integrations, JSON payload validation, root-cause debugging, and regression testing.
 * AI & Machine Learning Intern @ Edunet Foundation – AICTE & IBM SkillsBuild (Jan 2026 – Feb 2026)
-  - Shipped Study Buddy using React, Vite, Supabase PostgreSQL, and Gemini APIs.
-  - Benchmarked prompt strategies, structured model outputs, and academic data pipelines.
+  - Shipped Study Buddy using React 19, Vite, Supabase PostgreSQL, and Gemini API.
 
 EDUCATION:
-* B.E. Computer Science and Engineering – T. John Institute of Technology, Bengaluru
-  - 2023 – 2027 (Expected) | CGPA: 8.6 / 10.0
+* ${edu.degree} – ${edu.institution}, Bengaluru
+  - ${edu.period} | ${edu.score}
 
-Download official verified resume payload:
+View résumé (PDF):
   URL: /Panyam_Siva_Resume.pdf
 `;
     }
   },
 
-  // 10. PROJECTS
   projects: {
     name: 'projects',
-    description: 'Lists all chronicled featured architectures and active lab sandboxes.',
+    description: 'Lists all featured and additional portfolio projects.',
     execute: async () => {
       const featured = portfolioProjects
         .filter(p => p.category === 'featured')
-        .map(p => `  * ${p.title.padEnd(16)} [${p.status.toUpperCase()}] - ${p.tagline}`)
+        .map(p => `  * ${p.title.padEnd(18)} [${p.status.toUpperCase()}] - ${p.concreteResult}`)
         .join('\n');
 
-      const lab = portfolioProjects
-        .filter(p => p.category === 'lab')
-        .map(p => `  * ${p.title.padEnd(16)} [${p.status.toUpperCase()}] - ${p.tagline}`)
+      const more = portfolioProjects
+        .filter(p => p.category === 'more')
+        .map(p => `  * ${p.title.padEnd(18)} [${p.status.toUpperCase()}] - ${p.concreteResult}`)
         .join('\n');
 
       return `
-CHRONICLED PRODUCTS & SYSTEMS
+PORTFOLIO PROJECTS
 ===================================================
-FEATURED ARCHITECTURES:
+FEATURED PROJECTS:
 ${featured}
 
-EXPERIMENTAL LAB:
-${lab}
+MORE PROJECTS:
+${more}
 
-[TIP] Type "cat projects/agentbench.md" or "inspect agentbench" to query deep telemetry!
+[TIP] Type "cat projects/agentbench.md" or "inspect agentbench" to inspect details.
 `;
     }
   },
 
-  // 11. INSPECT
   inspect: {
     name: 'inspect',
-    description: 'Queries deep architectural and telemetry specs of any chronicled build.',
+    description: 'Queries architectural and benchmark details of any project.',
     usage: 'inspect <project_id>',
     execute: async (args) => {
       if (args.length === 0) {
-        return `usage: inspect <project_id> (e.g. "inspect agentbench" or "inspect voicekisan")`;
+        return `usage: inspect <project_id> (e.g. "inspect agentbench" or "inspect image-captioning")`;
       }
       const id = args[0].toLowerCase();
       const project = portfolioProjects.find(p => p.id.toLowerCase() === id || p.title.toLowerCase().includes(id));
       if (!project) {
-        return `[ERROR] Project '${args[0]}' not identified in portfolio database. Run "projects" to view valid identifiers.`;
+        return `[ERROR] Project '${args[0]}' not found. Run "projects" to view valid identifiers.`;
       }
 
       const stackNames = project.techStack.map(t => t.name).join(', ');
       const optimizationLines = project.optimizations.map(o => `  • ${o.metric}: ${o.value} (${o.description})`).join('\n');
 
       return `
-PROJECT TELEMETRY: ${project.title.toUpperCase()}
+PROJECT DETAILS: ${project.title.toUpperCase()}
 ===================================================
 Tagline: ${project.tagline}
 Category: ${project.category.toUpperCase()} | Status: ${project.status.toUpperCase()}
+Result: ${project.concreteResult}
 Stack: ${stackNames}
 
 PROBLEM STATEMENT:
@@ -373,23 +344,20 @@ ${project.problemStatement}
 SOLUTION ARCHITECTURE:
 ${project.solutionArchitecture}
 
-OPTIMIZATIONS & BENCHMARKS:
+KEY METRICS & OBSERVATIONS:
 ${optimizationLines}
 `;
     }
   },
 
-  // 12. SKILLS
   skills: {
     name: 'skills',
-    description: 'Prints technical skills hierarchy and proficiency ratings.',
+    description: 'Prints technical capabilities anchored to project context.',
     execute: async () => {
       const sections = skillCategories.map(cat => {
-        const skillsList = cat.skills.map(s => {
-          const filled = Math.round(s.depth / 10);
-          const bar = '■'.repeat(filled) + ' '.repeat(10 - filled);
-          return `  * ${s.name.padEnd(30)} [${bar}] ${s.depth}%`;
-        }).join('\n');
+        const skillsList = cat.skills
+          .map(s => `  * ${s.name}\n    - ${s.projectContext}${s.testSetup ? `\n    - Setup: ${s.testSetup}` : ''}`)
+          .join('\n');
 
         return `\n${cat.title.toUpperCase()}\n---------------------------------------------------\n${skillsList}`;
       }).join('\n');
@@ -398,10 +366,9 @@ ${optimizationLines}
     }
   },
 
-  // 13. EXPERIENCE
   experience: {
     name: 'experience',
-    description: 'Traces employment timeline and engineering milestones.',
+    description: 'Traces verified employment and internship timeline.',
     execute: async () => {
       const timeline = experienceTimeline.map(exp => {
         const highlights = exp.highlights.map(h => `  * ${h}`).join('\n');
@@ -414,37 +381,35 @@ STACK: ${exp.technicalExposure.join(', ')}
 ---------------------------------------------------`;
       }).join('\n');
 
-      return `CAREER EXPERIENCE TIMELINE\n===================================================${timeline}\n`;
+      return `EXPERIENCE TIMELINE\n===================================================${timeline}\n`;
     }
   },
 
-  // 14. CONTACT
   contact: {
     name: 'contact',
-    description: 'Reveals direct email and social transmission relays.',
+    description: 'Reveals direct email, résumé, GitHub, and LinkedIn links.',
     execute: async () => {
       return `
-SECURE TRANSMISSION RELAYS // SIVA PANYAM
+CONTACT // SIVA PANYAM
 ===================================================
 Email: sivapanyam1@gmail.com
+Résumé (PDF): /Panyam_Siva_Resume.pdf
 GitHub: https://github.com/SivaPanyam
 LinkedIn: https://www.linkedin.com/in/siva-panyam-587268290/
-Location: Bangalore, Karnataka, India (UTC+5:30)
+Portfolio: https://panyam-siva-portfolio.vercel.app
+Location: Bengaluru, Karnataka, India (UTC+5:30)
 
-Available for AI Engineer, ML Systems Engineer, and Forward Deployed Engineer roles.
-Direct inquiries receive responses within 24 hours.
+Open to AI and software engineering internships.
 `;
     }
   },
 
-  // 15. CLEAR
   clear: {
     name: 'clear',
     description: 'Clears the terminal output screen.',
     execute: async () => ''
   },
 
-  // 16. EASTER EGG: SUDO HIRE SIVA
   sudo: {
     name: 'sudo',
     description: 'Execute command with elevated administrative privilege.',
@@ -453,40 +418,29 @@ Direct inquiries receive responses within 24 hours.
       const sub = args.join(' ').toLowerCase().trim();
       if (sub === 'hire siva' || sub === 'hire' || sub === 'hire-siva') {
         return `
-[AUTHENTICATING ROOT CREDENTIALS...]
-Password: ****************
-ACCESS GRANTED: ROOT OVERRIDE GRANTED TO RECRUITER / TECH LEAD.
+[RECRUITER QUICK SUMMARY]
+  Candidate: Siva Panyam (B.E. CSE, T. John Institute of Technology, 8.78 / 10 CGPA)
+  Current Role: Software Trainee Engineer @ XCEL Corp (Sep 2026 – Present)
+  Location: Bengaluru, India | Open to AI and software engineering internships
+  Email: sivapanyam1@gmail.com
 
-  ======================================================
-  🎉 CONGRATULATIONS! YOU HAVE INITIATED SIVA'S RECRUITMENT PIPELINE!
-  ======================================================
-  Candidate: Siva Panyam (B.E. Computer Science, CGPA: 8.6/10)
-  Target Roles: AI Engineer | ML Systems Engineer | Forward Deployed Engineer
-  Notice Period: Immediate / Flexible
-  Location: Bengaluru, India or Remote Worldwide
-  Direct Transmissions: sivapanyam1@gmail.com | +91 9742999635
-  Key Strengths:
-    • Bounded Self-Correcting Agent Architectures (AgentBench Lite)
-    • Mastra Sentinel (Autonomous AI SRE Platform, 5 specialized agents)
-    • Multi-Agent Assistant Team (Google ADK, MCP tools, AlloyDB, Cloud Run)
-    • Study Buddy (Google Gemini AI, React 19, Supabase PostgreSQL)
-    • Enterprise REST APIs & Microservices (XCEL Corp)
+  Featured Work:
+    • AgentBench Lite: 15/31 -> 18/31 tasks in deterministic MockModel benchmark with bounded retries
+    • Mastra Sentinel: Log ingestion, incident creation, live dashboard updates, Qdrant runbook retrieval
+    • Image Captioning: BLEU-4 17.47 -> 22.17 on Flickr8k (CNN-LSTM vs ViT / adaptive attention)
+    • GitOps WarRoom: 14 interactive Git scenarios with in-browser commit DAG visualizer
 
-  ACTION ITEMS:
-  1. Download Resume: /Panyam_Siva_Resume.pdf
-  2. Dispatch email to: sivapanyam1@gmail.com
-  3. Connect on LinkedIn: https://www.linkedin.com/in/panyam-siva
-  4. Review verified GitHub repos: https://github.com/SivaPanyam
-
-  Clearance code: #SIVA-ROOT-2026-HIRED
-  ======================================================
+  Links:
+    1. View résumé (PDF): /Panyam_Siva_Resume.pdf
+    2. Email me: sivapanyam1@gmail.com
+    3. LinkedIn: https://www.linkedin.com/in/siva-panyam-587268290/
+    4. GitHub: https://github.com/SivaPanyam
 `;
       }
       return `[sudo] password for guest: \nSorry, user guest is not allowed to execute '${args.join(' ')}' on neural-os. Try: "sudo hire siva"`;
     }
   },
 
-  // 17. EASTER EGG: RM -RF /
   rm: {
     name: 'rm',
     description: 'Remove files or directories.',
@@ -495,61 +449,41 @@ ACCESS GRANTED: ROOT OVERRIDE GRANTED TO RECRUITER / TECH LEAD.
       const full = args.join(' ');
       if (full.includes('-rf /') || full.includes('-rf ~') || full.includes('-r /')) {
         return `
-[KERNEL PANIC PREVENTION]
-rm: it is dangerous to operate recursively on '/'
-rm: cannot remove root directory: Nice try! 😉
-Siva's portfolio is protected by Raft WAL quorum replication and immutable distributed state.
-All assets survived unharmed.
+[SANDBOX PROTECTION]
+rm: cannot remove '/': virtual filesystem is read-only in this browser shell.
 `;
       }
       return `rm: missing operand or permission denied in read-only sandbox.`;
     }
   },
 
-  // 18. AI AGENT SIMULATOR: AGENT RUN
   agent: {
     name: 'agent',
-    description: 'Simulates live AgentBench-Lite tool-calling loop & bounded self-correction.',
+    description: 'Simulates AgentBench Lite bounded retry loop with MockModel.',
     usage: 'agent run [task_name]',
     execute: async (args) => {
       const task = args.slice(1).join(' ') || 'customer_identity_verification';
       return `
-[AGENTBENCH-LITE RUNTIME // STRATEGY: BOUNDED_RECOVERY]
-Task Initialized: "${task}"
-Model Provider: Local MockDecisionEngine (Seed: 42)
-Max Allowed Steps: 4 | Recovery Retries Left: 1
+[AGENTBENCH LITE // BOUNDED RETRY TRACE]
+Task: "${task}" | Model: Deterministic MockModel | Runtime: Python 3.12.10
+Benchmark Summary: 15/31 -> 18/31 tasks completed with bounded retries
 
 -> [STEP 1] Model emits action: lookup_customer(id="USR_9821")
-   * Executing tool via registry...
-   * [FAULT INJECTED]: schema_validation_error: expected integer 'id', received string.
-   * Baseline Agent would terminate here: FAILED (0% recovery rate)
+   * [FAULT INJECTED]: validation_error: expected int 'id', received str.
+   * Baseline loop terminates here.
 
--> [FAULT TRAP] Bounded Recovery Interceptor triggers.
-   * Formatting typed error feedback frame:
-     {"error": "validation_error", "field": "id", "expected": "int", "retries_remaining": 1}
-
--> [STEP 2] Model ingests error feedback and computes self-correction:
-   * Action revised: lookup_customer(id=9821)
-   * Tool execution status: HTTP 200 OK
-   * Payload: {"status": "verified", "tier": "enterprise", "mandi_node": "Kurnool"}
-
--> [TERMINAL STATUS: SUCCESS]
-   * Total steps: 2/4 (50% budget utilized)
-   * Self-correction delta: +100% recovery verified
-   * ISO Telemetry Audit Record logged: VFS:~/projects/agentbench.md
+-> [STEP 2] Bounded Retry Interceptor injects error frame (retries_remaining=1)
+   * Revised action: lookup_customer(id=9821)
+   * Status: 200 OK
 `;
     }
   }
 };
 
-/**
- * Autocomplete suggestion engine supporting commands, directories, and files!
- */
 export const getAutocompleteSuggestion = (input: string, currentPath: string[] = ['~']): string => {
   if (!input.trim()) return '';
   const parts = input.split(/\s+/);
 
-  // If typing the command name
   if (parts.length === 1) {
     const prefix = parts[0].toLowerCase();
     const cmdNames = Object.keys(commandRegistry);
@@ -557,7 +491,6 @@ export const getAutocompleteSuggestion = (input: string, currentPath: string[] =
     return match ? match.slice(prefix.length) : '';
   }
 
-  // If typing arguments for cd / cat / ls
   const cmd = parts[0].toLowerCase();
   if (['cd', 'cat', 'ls'].includes(cmd)) {
     const lastArg = parts[parts.length - 1];

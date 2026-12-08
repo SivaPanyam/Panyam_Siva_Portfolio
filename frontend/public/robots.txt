@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sivapanyam.dev/sitemap.xml
+Sitemap: https://panyam-siva-portfolio.vercel.app/sitemap.xml

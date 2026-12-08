@@ -1,9 +1,21 @@
 // frontend/src/components/ProjectModal.tsx
 import { useState, useEffect, useRef } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { 
-  X, Cpu, Terminal, GitBranch, Play, FileText, ChevronRight, 
-  HelpCircle, CheckSquare, Layers, Copy, Check, ExternalLink 
+import {
+  X,
+  Cpu,
+  Terminal,
+  GitBranch,
+  Play,
+  FileText,
+  ChevronRight,
+  HelpCircle,
+  CheckSquare,
+  Layers,
+  Copy,
+  Check,
+  ExternalLink
 } from 'lucide-react';
 import type { ProjectData } from '../utils/projectData';
 import ArchitectureVisualizer from './ArchitectureVisualizer';
@@ -15,72 +27,90 @@ interface ModalProps {
   onClose: () => void;
 }
 
-const themeStyles: Record<string, {
-  text: string;
-  bg: string;
-  border: string;
-  pillBg: string;
-  pillText: string;
-  tabActive: string;
-  accentHex: string;
-}> = {
+const themeStyles: Record<
+  string,
+  {
+    text: string;
+    bg: string;
+    border: string;
+    pillBg: string;
+    pillText: string;
+    tabActive: string;
+    roadmapDot: string;
+    accentHex: string;
+  }
+> = {
   amber: {
-    text: 'text-amber-400',
+    text: 'text-amber-300',
     bg: 'bg-amber-950/20',
-    border: 'border-amber-500/20',
-    pillBg: 'bg-amber-500/10 border-amber-500/20',
-    pillText: 'text-amber-400',
-    tabActive: 'border-amber-500 text-amber-400 bg-amber-500/5',
-    accentHex: '#f59e0b',
+    border: 'border-amber-500/30',
+    pillBg: 'bg-amber-500/10 border-amber-500/30',
+    pillText: 'text-amber-300',
+    tabActive: 'border-amber-500 text-amber-300 bg-amber-500/10',
+    roadmapDot: 'border-amber-500/60',
+    accentHex: '#f59e0b'
   },
   emerald: {
-    text: 'text-emerald-400',
+    text: 'text-emerald-300',
     bg: 'bg-emerald-950/20',
-    border: 'border-emerald-500/20',
-    pillBg: 'bg-emerald-500/10 border-emerald-500/20',
-    pillText: 'text-emerald-400',
-    tabActive: 'border-emerald-500 text-emerald-400 bg-emerald-500/5',
-    accentHex: '#10b981',
+    border: 'border-emerald-500/30',
+    pillBg: 'bg-emerald-500/10 border-emerald-500/30',
+    pillText: 'text-emerald-300',
+    tabActive: 'border-emerald-500 text-emerald-300 bg-emerald-500/10',
+    roadmapDot: 'border-emerald-500/60',
+    accentHex: '#10b981'
   },
   cyan: {
-    text: 'text-cyan-400',
+    text: 'text-cyan-300',
     bg: 'bg-cyan-950/20',
-    border: 'border-cyan-500/20',
-    pillBg: 'bg-cyan-500/10 border-cyan-500/20',
-    pillText: 'text-cyan-400',
-    tabActive: 'border-cyan-500 text-cyan-400 bg-cyan-500/5',
-    accentHex: '#06b6d4',
+    border: 'border-cyan-500/30',
+    pillBg: 'bg-cyan-500/10 border-cyan-500/30',
+    pillText: 'text-cyan-300',
+    tabActive: 'border-cyan-500 text-cyan-300 bg-cyan-500/10',
+    roadmapDot: 'border-cyan-500/60',
+    accentHex: '#06b6d4'
   },
   violet: {
-    text: 'text-violet-400',
+    text: 'text-violet-300',
     bg: 'bg-violet-950/20',
-    border: 'border-violet-500/20',
-    pillBg: 'bg-violet-500/10 border-violet-500/20',
-    pillText: 'text-violet-400',
-    tabActive: 'border-violet-500 text-violet-400 bg-violet-500/5',
-    accentHex: '#8b5cf6',
+    border: 'border-violet-500/30',
+    pillBg: 'bg-violet-500/10 border-violet-500/30',
+    pillText: 'text-violet-300',
+    tabActive: 'border-violet-500 text-violet-300 bg-violet-500/10',
+    roadmapDot: 'border-violet-500/60',
+    accentHex: '#8b5cf6'
   },
   rose: {
-    text: 'text-rose-400',
+    text: 'text-rose-300',
     bg: 'bg-rose-950/20',
-    border: 'border-rose-500/20',
-    pillBg: 'bg-rose-500/10 border-rose-500/20',
-    pillText: 'text-rose-400',
-    tabActive: 'border-rose-500 text-rose-400 bg-rose-500/5',
-    accentHex: '#f43f5e',
-  },
+    border: 'border-rose-500/30',
+    pillBg: 'bg-rose-500/10 border-rose-500/30',
+    pillText: 'text-rose-300',
+    tabActive: 'border-rose-500 text-rose-300 bg-rose-500/10',
+    roadmapDot: 'border-rose-500/60',
+    accentHex: '#f43f5e'
+  }
 };
 
 type TabType = 'overview' | 'architecture' | 'api' | 'sandbox' | 'config';
+
+const TABS: { id: TabType; label: string; icon: typeof FileText }[] = [
+  { id: 'overview', label: '01 // Summary', icon: FileText },
+  { id: 'architecture', label: '02 // Architecture', icon: Layers },
+  { id: 'api', label: '03 // API & Metrics', icon: Terminal },
+  { id: 'sandbox', label: '04 // Interactive View', icon: Play },
+  { id: 'config', label: '05 // Setup & Roadmap', icon: GitBranch }
+];
 
 export default function ProjectModal({ project, onClose }: ModalProps) {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [copied, setCopied] = useState(false);
   const style = themeStyles[project.themeColor] || themeStyles.cyan;
   const modalRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [isMobile, setIsMobile] = useState(false);
 
-  // Monitor viewport size to scale UI elements dynamically
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -90,25 +120,48 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Auto-focus container on mount for immediate a11y keyboard interaction
+  // Capture trigger focus on mount, focus dialog, and restore focus on unmount
   useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
     modalRef.current?.focus();
+
+    return () => {
+      const prev = previousFocusRef.current;
+      if (prev && typeof prev.focus === 'function') {
+        prev.focus();
+      }
+    };
   }, []);
 
-  // Handle Escape key to close modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    // Prevent background scrolling while modal is active
     document.body.style.overflow = 'hidden';
-    
+
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
   }, [onClose]);
+
+  const handleTabKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const currentIndex = TABS.findIndex((t) => t.id === activeTab);
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = TABS[(currentIndex + 1) % TABS.length];
+      setActiveTab(next.id);
+      tabRefs.current[next.id]?.focus();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = TABS[(currentIndex - 1 + TABS.length) % TABS.length];
+      setActiveTab(prev.id);
+      tabRefs.current[prev.id]?.focus();
+    }
+  };
 
   const copyConfig = () => {
     navigator.clipboard.writeText(project.deployment.rawConfig);
@@ -117,51 +170,27 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
   };
 
   const shouldReduceMotion = useReducedMotion();
-  const modalVariants: any = isMobile
+  const modalVariants = isMobile
     ? {
         hidden: { y: '100%' },
-        visible: { 
-          y: 0, 
-          transition: { type: 'tween', duration: 0.3 } 
-        },
-        exit: { 
-          y: '100%', 
-          transition: { type: 'tween', duration: 0.2 } 
-        }
+        visible: { y: 0, transition: { type: 'tween' as const, duration: 0.25 } },
+        exit: { y: '100%', transition: { type: 'tween' as const, duration: 0.2 } }
       }
     : shouldReduceMotion
     ? {
         hidden: { opacity: 0 },
-        visible: { 
-          opacity: 1, 
-          transition: { duration: 0.15 } 
-        },
-        exit: { 
-          opacity: 0, 
-          transition: { duration: 0.1 } 
-        }
+        visible: { opacity: 1, transition: { duration: 0.1 } },
+        exit: { opacity: 0, transition: { duration: 0.1 } }
       }
     : {
-        hidden: { opacity: 0, scale: 0.95 },
-        visible: { 
-          opacity: 1, 
-          scale: 1,
-          transition: { type: 'spring' as const, stiffness: 300, damping: 30 }
-        },
-        exit: { 
-          opacity: 0, 
-          scale: 0.95,
-          transition: { duration: 0.2, ease: 'easeIn' as const }
-        }
+        hidden: { opacity: 0, scale: 0.96 },
+        visible: { opacity: 1, scale: 1, transition: { type: 'spring' as const, stiffness: 300, damping: 30 } },
+        exit: { opacity: 0, scale: 0.96, transition: { duration: 0.18, ease: 'easeIn' as const } }
       };
 
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${
-      isMobile ? 'p-0' : 'p-4 md:p-6'
-    }`}>
-      
-      {/* Black ambient background glass overlay */}
-      <motion.div 
+    <div className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${isMobile ? 'p-0' : 'p-4 md:p-6'}`}>
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -169,7 +198,6 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
         className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
       />
 
-      {/* Primary Dashboard Container */}
       <motion.div
         ref={modalRef}
         tabIndex={-1}
@@ -181,115 +209,115 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
         initial="hidden"
         animate="visible"
         exit="exit"
-        className={`bg-zinc-950/95 shadow-2xl relative z-10 flex flex-col overflow-hidden glass-panel-heavy scanlines-overlay outline-none ${
-          isMobile 
-            ? 'w-full h-full rounded-none border-none' 
-            : 'w-full max-w-5xl h-[88vh] border border-zinc-800 rounded-2xl'
+        className={`bg-zinc-950/95 shadow-2xl relative z-10 flex flex-col overflow-hidden glass-panel-heavy outline-none ${
+          isMobile ? 'w-full h-full rounded-none border-none' : 'w-full max-w-5xl h-[88vh] border border-zinc-800 rounded-2xl'
         }`}
       >
-        
-        {/* Cinematic ambient spotlight color base */}
-        <div 
+        <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-28 opacity-10 blur-3xl rounded-full pointer-events-none"
           style={{ backgroundColor: style.accentHex }}
         />
 
-        {/* Modal Header Panel */}
         <header className={`${isMobile ? 'p-4' : 'p-6'} border-b border-zinc-900 relative z-20 flex justify-between items-start gap-4`}>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className={`text-[9px] uppercase tracking-widest px-2.5 py-0.5 rounded border font-bold ${style.pillBg} ${style.pillText}`}>
+              <span className={`text-xs uppercase tracking-wider px-2.5 py-0.5 rounded border font-bold ${style.pillBg} ${style.pillText}`}>
                 {project.status}
               </span>
-              <span className="text-[10px] text-zinc-500 font-mono">
-                {project.category === 'featured' ? 'Featured architecture' : 'Experimental R&D Sandbox'}
-              </span>
+              {project.runtimeNote && (
+                <span className="text-xs text-zinc-300 font-mono border border-zinc-800 px-2 py-0.5 rounded bg-zinc-900">
+                  {project.runtimeNote}
+                </span>
+              )}
             </div>
-            
-            <h2 id="modal-title" className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight select-text mt-1.5">
+
+            <h2 id="modal-title" className="text-2xl md:text-3xl font-black text-white tracking-tight select-text mt-1">
               {project.title}
             </h2>
-            
-            <p id="modal-description" className="text-zinc-400 font-sans text-xs md:text-sm max-w-2xl select-text leading-relaxed">
+
+            <p id="modal-description" className="text-zinc-300 font-sans text-xs md:text-sm max-w-2xl select-text leading-relaxed">
               {project.tagline}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            {project.liveDemoUrl && (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] px-3 py-2 border border-zinc-700 hover:border-zinc-500 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/60 transition-all flex items-center gap-1.5 font-mono text-xs"
+              >
+                <span>Live demo</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            )}
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open GitHub repository"
-                className="p-2 border border-zinc-800 hover:border-zinc-500 rounded-lg text-zinc-400 hover:text-white bg-zinc-900/40 hover:bg-zinc-950 transition-all cursor-pointer flex items-center gap-1.5 font-mono text-[11px]"
+                className="min-h-[40px] px-3 py-2 border border-zinc-700 hover:border-zinc-500 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/60 transition-all flex items-center gap-1.5 font-mono text-xs"
               >
-                <GitBranch className="w-4 h-4 text-zinc-400" />
+                <GitBranch className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">GitHub</span>
-                <ExternalLink className="w-3 h-3 text-zinc-500" />
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
               </a>
             )}
-            <button 
+            <button
+              type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-2 border border-zinc-800 hover:border-zinc-500 rounded-lg text-zinc-500 hover:text-white bg-zinc-900/40 hover:bg-zinc-950 transition-all cursor-pointer group"
+              className="min-h-[40px] min-w-[40px] p-2 border border-zinc-700 hover:border-zinc-400 rounded-lg text-zinc-300 hover:text-white bg-zinc-900/60 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </header>
 
-        {/* Dynamic Mission Tabs Navigator */}
-        <div 
+        <div
           role="tablist"
           aria-label="Project details and simulation modes"
-          className={`${isMobile ? 'px-4' : 'px-6'} border-b border-zinc-900 bg-zinc-950/50 flex overflow-x-auto scrollbar-none gap-2 font-mono text-[10px] uppercase`}
+          onKeyDown={handleTabKeyDown}
+          className={`${isMobile ? 'px-4' : 'px-6'} border-b border-zinc-900 bg-zinc-950/60 flex overflow-x-auto scrollbar-none gap-2 font-mono text-xs uppercase`}
         >
-          {[
-            { id: 'overview', label: '01 // Summary', icon: FileText },
-            { id: 'architecture', label: '02 // Node Map', icon: Layers },
-            { id: 'api', label: '03 // API Sequence', icon: Terminal },
-            { id: 'sandbox', label: '04 // Telemetry Run', icon: Play },
-            { id: 'config', label: '05 // Deploy Config', icon: GitBranch },
-          ].map((tab) => {
+          {TABS.map((tab) => {
             const TabIcon = tab.icon;
             const active = activeTab === tab.id;
-            
+
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[tab.id] = el;
+                }}
+                type="button"
                 role="tab"
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
                 aria-controls={`panel-${tab.id}`}
                 id={`tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id as TabType)}
-                className={`px-4 py-3.5 border-b-2 font-bold cursor-pointer whitespace-nowrap transition-all duration-300 flex items-center gap-2 ${
-                  active 
-                    ? style.tabActive 
-                    : 'border-transparent text-zinc-500 hover:text-zinc-300'
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-3.5 border-b-2 font-bold cursor-pointer whitespace-nowrap transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  active ? style.tabActive : 'border-transparent text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <TabIcon className="w-3.5 h-3.5" />
+                <TabIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Scrollable Dashboard Deck Content */}
-        <div 
+        <div
           role="tabpanel"
           id={`panel-${activeTab}`}
           aria-labelledby={`tab-${activeTab}`}
           tabIndex={0}
-          className={`flex-1 overflow-y-auto custom-scrollbar min-h-0 select-text outline-none ${
-            isMobile ? 'p-4' : 'p-6'
-          }`}
+          className={`flex-1 overflow-y-auto custom-scrollbar min-h-0 select-text outline-none ${isMobile ? 'p-4' : 'p-6'}`}
         >
-          
           <AnimatePresence mode="wait">
-            
-            {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <motion.div
                 key="overview"
@@ -298,60 +326,66 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                {/* Problem Statement Alert Panel */}
-                <div className="p-5 border border-red-500/20 bg-red-500/5 rounded-xl">
-                  <div className="flex items-center gap-2 mb-2 text-red-400 font-bold font-mono text-xs uppercase">
-                    <HelpCircle className="w-4 h-4 shrink-0" />
+                {/* Concrete Result Highlight */}
+                <div className={`p-5 border rounded-xl ${style.pillBg}`}>
+                  <div className={`font-mono text-xs font-bold uppercase mb-1.5 ${style.text}`}>
+                    Verified Outcome
+                  </div>
+                  <p className="font-sans text-sm text-white leading-relaxed">{project.concreteResult}</p>
+                </div>
+
+                {/* Problem Statement */}
+                <div className="p-5 border border-red-500/25 bg-red-500/5 rounded-xl">
+                  <div className="flex items-center gap-2 mb-2 text-red-300 font-bold font-mono text-xs uppercase">
+                    <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>01 // Problem Statement</span>
                   </div>
-                  <p className="font-sans text-xs md:text-sm text-zinc-300 leading-relaxed">
-                    {project.problemStatement}
-                  </p>
+                  <p className="font-sans text-xs md:text-sm text-zinc-200 leading-relaxed">{project.problemStatement}</p>
                 </div>
 
-                {/* Solution Architecture Block */}
-                <div className="p-5 border border-zinc-900 bg-zinc-950/40 rounded-xl">
+                {/* Solution Architecture */}
+                <div className="p-5 border border-zinc-800 bg-zinc-950/60 rounded-xl">
                   <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase mb-2">
-                    <Cpu className="w-4 h-4 text-zinc-400" /> 02 // Solution Architecture
+                    <Cpu className="w-4 h-4 text-zinc-300" aria-hidden="true" /> 02 // Solution Architecture
                   </h4>
-                  <p className="font-sans text-xs md:text-sm text-zinc-400 leading-relaxed">
-                    {project.solutionArchitecture}
-                  </p>
+                  <p className="font-sans text-xs md:text-sm text-zinc-300 leading-relaxed">{project.solutionArchitecture}</p>
                 </div>
 
-                {/* Key Features Checkgrid */}
+                {/* Key Features */}
                 <div>
                   <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase mb-3.5">
-                    <CheckSquare className="w-4 h-4 text-zinc-400" /> 03 // Key System Features
+                    <CheckSquare className="w-4 h-4 text-zinc-300" aria-hidden="true" /> 03 // Key Capabilities
                   </h4>
                   <div className="grid md:grid-cols-2 gap-3.5 font-sans text-xs md:text-sm">
                     {project.keyFeatures.map((feat, idx) => (
-                      <div key={idx} className="p-3 border border-zinc-900 bg-zinc-950/20 rounded-lg flex items-start gap-3">
+                      <div key={idx} className="p-3.5 border border-zinc-800 bg-zinc-950/40 rounded-lg flex items-start gap-3">
                         <div className={`p-1 bg-zinc-900 rounded border ${style.border} ${style.text} shrink-0 mt-0.5`}>
-                          <ChevronRight className="w-3 h-3" />
+                          <ChevronRight className="w-3 h-3" aria-hidden="true" />
                         </div>
-                        <span className="text-zinc-400 leading-relaxed">{feat}</span>
+                        <span className="text-zinc-300 leading-relaxed">{feat}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Technical Stack Inventory Grid */}
+                {/* Tech Stack */}
                 <div>
                   <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase mb-3">
-                    <Layers className="w-4 h-4 text-zinc-400" /> 04 // Core Technical Inventory
+                    <Layers className="w-4 h-4 text-zinc-300" aria-hidden="true" /> 04 // Tech Stack
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    {['Frontend', 'Backend', 'AI/ML', 'Infrastructure'].map((cat) => {
-                      const items = project.techStack.filter(i => i.category === cat);
+                    {['Frontend', 'Backend', 'AI/ML', 'Database', 'Infrastructure', 'Cache'].map((cat) => {
+                      const items = project.techStack.filter((i) => i.category === cat);
                       if (items.length === 0) return null;
                       return (
-                        <div key={cat} className="p-4 border border-zinc-900 bg-zinc-950/60 rounded-xl flex flex-col">
-                          <span className="text-[10px] text-zinc-500 font-bold font-mono uppercase border-b border-zinc-900 pb-1.5 mb-2.5">{cat}</span>
-                          <div className="flex flex-col gap-1.5 font-mono text-[10px] text-zinc-400">
+                        <div key={cat} className="p-4 border border-zinc-800 bg-zinc-950/70 rounded-xl flex flex-col">
+                          <span className="text-xs text-zinc-400 font-bold font-mono uppercase border-b border-zinc-900 pb-1.5 mb-2.5">
+                            {cat}
+                          </span>
+                          <div className="flex flex-col gap-1.5 font-mono text-xs text-zinc-200">
                             {items.map((it, i) => (
-                              <div key={i} className="flex items-center gap-1">
-                                <span className={`w-1 h-1 rounded-full bg-zinc-600`} />
+                              <div key={i} className="flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0" />
                                 <span>{it.name}</span>
                               </div>
                             ))}
@@ -362,150 +396,97 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                   </div>
                 </div>
 
-                {/* System Visuals & Mockups */}
+                {/* Verified Benchmark / System Summary Card */}
                 <div className="border-t border-zinc-900 pt-6">
                   <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase mb-4">
-                    <Terminal className="w-4 h-4 text-zinc-400" /> 05 // System Visuals & Interface Mockups
+                    <Terminal className="w-4 h-4 text-zinc-300" aria-hidden="true" /> 05 // Benchmark &amp; System Snapshot
                   </h4>
-                  
-                  {/* CSS-based high-tech browser/terminal window mockup */}
-                  <div className="w-full bg-zinc-950 border border-zinc-900 rounded-xl overflow-hidden shadow-2xl relative">
-                    <div className="bg-black/80 px-4 py-2.5 border-b border-zinc-900 flex justify-between items-center font-mono text-[10px]">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-500/30 border border-red-500/20" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/30 border border-yellow-500/20" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-green-500/30 border border-green-500/20" />
-                        <span className="text-zinc-500 ml-2 font-mono">interface_blueprint_wireframe.sh</span>
-                      </div>
-                      <span className="text-zinc-600">SYS_VIEW: ONLINE</span>
-                    </div>
-                    
-                    <div className="p-6 aspect-[16/9] sm:aspect-[21/9] bg-zinc-950 flex flex-col justify-center items-center relative overflow-hidden font-mono text-center select-none pointer-events-none">
-                      {/* Technical mesh pattern background */}
-                      <div className="absolute inset-0 neural-grid-lines opacity-10" />
-                      
-                      {/* Spotlight glow effect */}
-                      <div 
-                        className="absolute w-56 h-56 rounded-full opacity-[0.06] blur-2xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" 
-                        style={{ backgroundColor: style.accentHex }}
-                      />
-                      
-                      {/* Content resolver depending on project ID */}
+                  <div className="w-full bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden">
+                    <div className="p-6 flex flex-col justify-center items-center text-center font-mono">
                       {project.id === 'agentbench' && (
-                        <div className="space-y-4 w-full max-w-md relative z-10 animate-fade-in font-mono">
-                          <div className="text-[10px] text-amber-400 font-bold uppercase tracking-widest">[AGENT RECOVERY HARNESS MATRIX]</div>
-                          <div className="grid grid-cols-3 gap-2 text-[9px] text-left">
-                            <div className="p-2 border border-zinc-900 bg-zinc-950/80 rounded">
-                              <div className="text-zinc-500">BASELINE</div>
-                              <div className="text-red-400 font-bold">14.2% PASS</div>
+                        <div className="space-y-3 w-full max-w-md">
+                          <div className="text-xs text-amber-300 font-bold uppercase tracking-widest">
+                            Deterministic MockModel Benchmark
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 text-xs text-left">
+                            <div className="p-3 border border-zinc-800 bg-zinc-900/50 rounded-lg">
+                              <div className="text-zinc-400">Baseline</div>
+                              <div className="text-white font-bold text-base">15 / 31 tasks</div>
                             </div>
-                            <div className="p-2 border border-amber-500/40 bg-amber-500/10 rounded">
-                              <div className="text-amber-300">RECOVERY</div>
-                              <div className="text-amber-400 font-bold">86.7% PASS</div>
-                            </div>
-                            <div className="p-2 border border-emerald-500/40 bg-emerald-500/10 rounded">
-                              <div className="text-emerald-300">DELTA</div>
-                              <div className="text-emerald-400 font-bold">+72.5%</div>
+                            <div className="p-3 border border-amber-500/40 bg-amber-500/10 rounded-lg">
+                              <div className="text-amber-300">Bounded Retries</div>
+                              <div className="text-amber-200 font-bold text-base">18 / 31 tasks</div>
                             </div>
                           </div>
-                          <div className="text-[9px] text-zinc-500">BOUNDED RETRY CYCLES: 2 LIMIT ENFORCED</div>
+                          <div className="text-xs text-zinc-400">Python 3.11+ • Tested on 3.12.10</div>
                         </div>
                       )}
-                      
-                      {project.id === 'voicekisan' && (
-                        <div className="space-y-3 w-full max-w-md relative z-10 animate-fade-in font-mono">
-                          <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">[INDIC MULTIMODAL SPEECH SYNAPSE]</div>
-                          <div className="border border-emerald-950/60 bg-emerald-950/10 p-3 rounded-lg text-left text-[9px] text-zinc-400 space-y-1.5">
-                            <div className="flex justify-between text-zinc-600 text-[8px]">
-                              <span>LOCALE: te-IN (TELUGU)</span>
-                              <span>STT LATENCY: 280ms</span>
+
+                      {project.id === 'image-captioning' && (
+                        <div className="space-y-3 w-full max-w-md">
+                          <div className="text-xs text-violet-300 font-bold uppercase tracking-widest">
+                            Flickr8k Corpus BLEU-4 Evaluation
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 text-xs text-left">
+                            <div className="p-3 border border-zinc-800 bg-zinc-900/50 rounded-lg">
+                              <div className="text-zinc-400">CNN-LSTM Baseline</div>
+                              <div className="text-white font-bold text-base">17.47 BLEU-4</div>
                             </div>
-                            <p className="line-clamp-2 text-zinc-300 font-sans leading-relaxed italic">
-                              "కర్నూలు మార్కెట్లో టమాటా ధర ఎంత ఉంది? (Kurnool Mandi Tomato Price Query)"
-                            </p>
-                            <div className="h-1 bg-zinc-900 rounded-full overflow-hidden">
-                              <motion.div 
-                                animate={{ width: ['0%', '96%', '96%'] }}
-                                transition={{ duration: 2, ease: 'easeOut' }}
-                                className="h-full bg-emerald-500" 
-                              />
+                            <div className="p-3 border border-violet-500/40 bg-violet-500/10 rounded-lg">
+                              <div className="text-violet-300">ViT / Adaptive Attention</div>
+                              <div className="text-violet-200 font-bold text-base">22.17 BLEU-4</div>
                             </div>
                           </div>
                         </div>
                       )}
-                      
-                      {project.id === 'recallos' && (
-                        <div className="space-y-3 w-full max-w-sm relative z-10 animate-fade-in font-mono text-[10px]">
-                          <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-widest mb-1">[LOCAL HYBRID RRF SEARCH RANKING]</div>
-                          <div className="border border-zinc-900 bg-zinc-950/80 p-3 rounded-lg text-left space-y-1 text-[9px]">
-                            <div className="flex justify-between text-zinc-500">
-                              <span>FTS5 BM25 SCORE:</span>
-                              <span className="text-cyan-400 font-bold">0.962</span>
-                            </div>
-                            <div className="flex justify-between text-zinc-500">
-                              <span>FAISS DENSE COSINE:</span>
-                              <span className="text-violet-400 font-bold">0.978</span>
-                            </div>
-                            <div className="flex justify-between text-zinc-500 border-t border-zinc-900 pt-1">
-                              <span>FUSED RECIPROCAL RANK:</span>
-                              <span className="text-emerald-400 font-bold">0.970</span>
-                            </div>
+
+                      {project.id === 'mastra-sentinel' && (
+                        <div className="space-y-2 w-full max-w-md text-xs text-zinc-300">
+                          <div className="text-cyan-300 font-bold uppercase tracking-widest">
+                            Incident Triage Pipeline (Recommend-Only)
                           </div>
+                          <p className="font-sans">
+                            Log Ingestion → Incident Creation → Live Dashboard Updates → Qdrant Runbook Lookup → Operator-Reviewed Remediation (No Auto-Execution)
+                          </p>
                         </div>
                       )}
-                      
-                      {project.id === 'localrag' && (
-                        <div className="space-y-3 w-full max-w-sm relative z-10 animate-fade-in text-[9px] font-mono">
-                          <div className="text-[10px] text-violet-400 font-bold uppercase tracking-widest mb-1">[NUMPY HIGH-DIMENSIONAL VECTOR SPACE]</div>
-                          <div className="p-3 border border-zinc-900 bg-zinc-950/80 rounded-lg text-left space-y-1">
-                            <div className="text-zinc-500">EMBEDDING MODEL: BAAI/bge-small-en-v1.5 (384-D)</div>
-                            <div className="text-white font-bold">COSINE SIMILARITY: 0.942</div>
-                            <div className="text-emerald-400 text-[8px] uppercase">Status: 100% Offline Air-Gapped Inference</div>
+
+                      {project.id === 'gitops' && (
+                        <div className="space-y-2 w-full max-w-md text-xs text-zinc-300">
+                          <div className="text-rose-300 font-bold uppercase tracking-widest">
+                            14 Interactive Git Scenarios
                           </div>
+                          <p className="font-sans">
+                            In-browser commit DAG visualizer and command recovery sandbox for reflog, detached HEAD, and merge recovery practice.
+                          </p>
                         </div>
                       )}
-                      
-                      {/* Fallback mock blueprint wireframe */}
-                      {project.id !== 'agentbench' && project.id !== 'voicekisan' && project.id !== 'recallos' && project.id !== 'localrag' && (
-                        <div className="space-y-2 relative z-10 animate-fade-in text-[10px]">
-                          <Cpu className={`w-8 h-8 ${style.text} mx-auto mb-1 animate-spin`} style={{ animationDuration: '6s' }} />
-                          <div className="text-white font-bold uppercase tracking-widest">{project.title} Interface Blueprint</div>
-                          <div className="text-zinc-500">Visual mockup coordinates resolved. Telemetry streaming active.</div>
+
+                      {!['agentbench', 'image-captioning', 'mastra-sentinel', 'gitops'].includes(project.id) && (
+                        <div className="space-y-2 max-w-md text-xs text-zinc-300">
+                          <div className={`font-bold uppercase tracking-widest ${style.text}`}>{project.title}</div>
+                          <p className="font-sans">{project.concreteResult}</p>
                         </div>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* R&D Development Notes & Storytelling */}
                 {project.developmentNotes && (
-                  <div className="border-t border-zinc-900 pt-6 animate-fade-in">
-                    <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase mb-4">
-                      <Terminal className="w-4 h-4 text-zinc-400" /> 06 // R&D Development Notes & Storytelling
+                  <div className="border-t border-zinc-900 pt-6">
+                    <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase mb-3">
+                      <Terminal className="w-4 h-4 text-zinc-300" aria-hidden="true" /> 06 // Engineering Notes
                     </h4>
-                    <div className="relative p-6 border border-zinc-900 bg-zinc-950/40 rounded-xl overflow-hidden glass-panel-heavy">
-                      {/* Monospaced large quotation mark backing */}
-                      <span className="absolute -top-4 -left-2 text-8xl font-mono text-zinc-800/10 pointer-events-none select-none">“</span>
-                      
-                      <div className="relative z-10 flex gap-4">
-                        <div className={`text-4xl font-mono leading-none ${style.text} select-none`}>“</div>
-                        <p className="font-sans text-xs md:text-sm text-zinc-300 italic leading-relaxed select-text self-center">
-                          {project.developmentNotes}
-                        </p>
-                      </div>
-                      
-                      {/* Sub-label showing engineer authorization metadata */}
-                      <div className="mt-4 flex justify-between items-center text-[9px] font-mono text-zinc-500 border-t border-zinc-900/80 pt-3">
-                        <span>ORCHESTRATOR PATHWAY: authorization_siva.key</span>
-                        <span className="uppercase text-zinc-600 font-bold">Verified Narrative</span>
-                      </div>
+                    <div className="p-5 border border-zinc-800 bg-zinc-950/50 rounded-xl">
+                      <p className="font-sans text-xs md:text-sm text-zinc-300 leading-relaxed select-text">
+                        {project.developmentNotes}
+                      </p>
                     </div>
                   </div>
                 )}
               </motion.div>
             )}
 
-            {/* SYSTEM ARCHITECTURE TAB */}
             {activeTab === 'architecture' && (
               <motion.div
                 key="architecture"
@@ -514,22 +495,21 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                <div className="space-y-2 mb-2">
-                  <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-mono">Telemetry Node Map</span>
-                  <p className="text-xs text-zinc-400 font-sans">
-                    Inspect the spatial layout of active database connections, gateways, and AI compute pools below.
+                <div className="space-y-1.5 mb-2">
+                  <span className="text-xs uppercase tracking-widest text-zinc-400 font-mono">System Component Map</span>
+                  <p className="text-xs text-zinc-300 font-sans">
+                    Inspect the data flow between client inputs, orchestration modules, stores, and models.
                   </p>
                 </div>
 
-                <ArchitectureVisualizer 
-                  nodes={project.architecture.nodes} 
-                  connections={project.architecture.connections} 
-                  themeColor={project.themeColor} 
+                <ArchitectureVisualizer
+                  nodes={project.architecture.nodes}
+                  connections={project.architecture.connections}
+                  themeColor={project.themeColor}
                 />
               </motion.div>
             )}
 
-            {/* API & OPTIMIZATION TAB */}
             {activeTab === 'api' && (
               <motion.div
                 key="api"
@@ -538,42 +518,34 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-8"
               >
-                {/* API Request Sequences */}
-                <ApiFlowSimulator 
-                  steps={project.apiFlow} 
-                  themeColor={project.themeColor} 
-                />
+                <ApiFlowSimulator steps={project.apiFlow} themeColor={project.themeColor} />
 
-                {/* Performance Optimizations and Metrics */}
-                <div className="grid sm:grid-cols-3 gap-4 border-t border-zinc-900 pt-6">
+                <div className="grid sm:grid-cols-2 gap-4 border-t border-zinc-900 pt-6">
                   {project.optimizations.map((opt, idx) => (
-                    <div key={idx} className="p-4 border border-zinc-900 bg-zinc-950/60 rounded-xl flex flex-col justify-between">
-                      <span className="text-[9px] text-zinc-500 font-mono uppercase block mb-2">{opt.metric}</span>
-                      <div className={`text-2xl font-black ${style.text} tracking-tight font-mono mb-2`}>
-                        {opt.value}
-                      </div>
-                      <p className="text-[10px] text-zinc-400 font-sans leading-relaxed">
-                        {opt.description}
-                      </p>
+                    <div key={idx} className="p-4 border border-zinc-800 bg-zinc-950/60 rounded-xl flex flex-col justify-between">
+                      <span className="text-xs text-zinc-400 font-mono uppercase block mb-2">{opt.metric}</span>
+                      <div className={`text-2xl font-black ${style.text} tracking-tight font-mono mb-2`}>{opt.value}</div>
+                      <p className="text-xs text-zinc-300 font-sans leading-relaxed">{opt.description}</p>
                     </div>
                   ))}
                 </div>
 
-                {/* Challenges Faced Case Studies */}
                 <div className="space-y-4 border-t border-zinc-900 pt-6">
                   <h4 className="flex items-center gap-2 text-white font-mono text-xs font-bold uppercase">
-                    <HelpCircle className="w-4 h-4 text-zinc-400" /> 05 // Engineering Challenges & Solves
+                    <HelpCircle className="w-4 h-4 text-zinc-300" aria-hidden="true" /> Engineering Challenges &amp; Solutions
                   </h4>
                   <div className="space-y-4">
                     {project.challenges.map((chal, idx) => (
-                      <div key={idx} className="p-5 border border-zinc-900 bg-zinc-950/40 rounded-xl grid md:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                          <span className="text-[8px] uppercase tracking-widest text-red-500 font-bold block">CHALLENGE 0{idx + 1} // {chal.title}</span>
-                          <p className="text-[11px] text-zinc-500 font-sans leading-relaxed">{chal.desc}</p>
+                      <div key={idx} className="p-5 border border-zinc-800 bg-zinc-950/50 rounded-xl grid md:grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <span className="text-xs uppercase tracking-wider text-red-300 font-bold block">
+                            Challenge 0{idx + 1} // {chal.title}
+                          </span>
+                          <p className="text-xs text-zinc-300 font-sans leading-relaxed">{chal.desc}</p>
                         </div>
-                        <div className="space-y-1 border-t md:border-t-0 md:border-l border-zinc-900 pt-3.5 md:pt-0 md:pl-5">
-                          <span className="text-[8px] uppercase tracking-widest text-green-500 font-bold block">SOLUTION TELEMETRY</span>
-                          <p className="text-[11px] text-zinc-400 font-sans leading-relaxed">{chal.solution}</p>
+                        <div className="space-y-1.5 border-t md:border-t-0 md:border-l border-zinc-800 pt-3.5 md:pt-0 md:pl-5">
+                          <span className="text-xs uppercase tracking-wider text-emerald-300 font-bold block">Approach</span>
+                          <p className="text-xs text-zinc-300 font-sans leading-relaxed">{chal.solution}</p>
                         </div>
                       </div>
                     ))}
@@ -582,7 +554,6 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
               </motion.div>
             )}
 
-            {/* INTERACTIVE SANDBOX TAB */}
             {activeTab === 'sandbox' && (
               <motion.div
                 key="sandbox"
@@ -591,21 +562,10 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-4"
               >
-                <div className="space-y-1 mb-2 font-sans text-xs">
-                  <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-mono block">Simulated Operations Console</span>
-                  <p className="text-zinc-400">
-                    Interact directly with active calculations, visualizers, or ledgers representing {project.title} telemetry interfaces.
-                  </p>
-                </div>
-
-                <ProjectLabSandbox 
-                  projectId={project.id} 
-                  themeColor={project.themeColor} 
-                />
+                <ProjectLabSandbox projectId={project.id} themeColor={project.themeColor} />
               </motion.div>
             )}
 
-            {/* DEPLOYMENT & ROADMAP CONFIG TAB */}
             {activeTab === 'config' && (
               <motion.div
                 key="config"
@@ -614,35 +574,31 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 exit={{ opacity: 0, y: -10 }}
                 className="grid lg:grid-cols-5 gap-6"
               >
-                
-                {/* Left Side: Deployment Specs & Future Roadmap */}
                 <div className="lg:col-span-2 space-y-6">
-                  {/* Deployment summary */}
-                  <div className="p-4 border border-zinc-900 bg-zinc-950/60 rounded-xl space-y-4 font-mono text-[10px]">
-                    <span className="text-[9px] text-zinc-500 uppercase block border-b border-zinc-900 pb-1">Deployment Telemetry</span>
-                    <div className="space-y-2">
+                  <div className="p-4 border border-zinc-800 bg-zinc-950/60 rounded-xl space-y-4 font-mono text-xs">
+                    <span className="text-xs text-zinc-400 uppercase block border-b border-zinc-900 pb-1">Environment Notes</span>
+                    <div className="space-y-3">
                       <div>
-                        <span className="text-zinc-600 block">PLATFORM GATEWAY:</span>
+                        <span className="text-zinc-400 block">Runtime / Platform:</span>
                         <span className="text-white font-bold block mt-0.5">{project.deployment.platform}</span>
                       </div>
                       <div>
-                        <span className="text-zinc-600 block">CI/CD INTEGRATION:</span>
+                        <span className="text-zinc-400 block">Verification:</span>
                         <span className="text-white font-bold block mt-0.5">{project.deployment.cicd}</span>
                       </div>
                       <div>
-                        <span className="text-zinc-600 block">METRIC MONITORING:</span>
+                        <span className="text-zinc-400 block">Observability:</span>
                         <span className="text-white font-bold block mt-0.5">{project.deployment.telemetry}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Future Roadmap timelines */}
                   <div className="space-y-3">
-                    <span className="text-[9px] text-zinc-500 font-mono uppercase block">Future Roadmap Milestones</span>
-                    <div className="space-y-4 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[1px] before:bg-zinc-900">
+                    <span className="text-xs text-zinc-400 font-mono uppercase block">Next Milestones</span>
+                    <div className="space-y-4 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[1px] before:bg-zinc-800">
                       {project.roadmap.map((point, idx) => (
-                        <div key={idx} className="relative pl-6 text-[10px]">
-                          <div className={`absolute left-[5px] top-[5px] w-2 h-2 rounded-full bg-zinc-950 border border-${project.themeColor}-500/50`} />
+                        <div key={idx} className="relative pl-6 text-xs">
+                          <div className={`absolute left-[5px] top-[5px] w-2 h-2 rounded-full bg-zinc-950 border ${style.roadmapDot}`} />
                           <span className="text-zinc-300 font-sans leading-relaxed block">{point}</span>
                         </div>
                       ))}
@@ -650,40 +606,35 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                   </div>
                 </div>
 
-                {/* Right Side: Shell Code Block Terminal */}
-                <div className="lg:col-span-3 flex flex-col bg-zinc-950 border border-zinc-900 rounded-xl overflow-hidden min-h-[300px]">
-                  <div className="flex justify-between items-center bg-black/90 px-4 py-2 border-b border-zinc-900 font-mono text-[10px]">
-                    <span className="text-zinc-500">manifest_config.yaml</span>
-                    
-                    <button 
+                <div className="lg:col-span-3 flex flex-col bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden min-h-[260px]">
+                  <div className="flex justify-between items-center bg-black/90 px-4 py-2.5 border-b border-zinc-900 font-mono text-xs">
+                    <span className="text-zinc-400">config_example.env</span>
+                    <button
+                      type="button"
                       onClick={copyConfig}
-                      className="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                      className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       {copied ? (
                         <>
-                          <Check className="w-3 h-3 text-green-400" />
-                          <span className="text-[8px] text-green-400">Copied</span>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="text-xs text-emerald-300">Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3 h-3" />
-                          <span className="text-[8px]">Copy Specs</span>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span className="text-xs">Copy</span>
                         </>
                       )}
                     </button>
                   </div>
-                  <div className="flex-1 p-4 overflow-y-auto max-h-[350px] custom-scrollbar bg-black/95 font-mono text-[10px] leading-tight select-text text-cyan-500/80 scrollbar-thin">
+                  <div className="flex-1 p-4 overflow-y-auto max-h-[350px] custom-scrollbar bg-black/95 font-mono text-xs leading-relaxed select-text text-cyan-300">
                     <pre className="whitespace-pre">{project.deployment.rawConfig}</pre>
                   </div>
                 </div>
-
               </motion.div>
             )}
-
           </AnimatePresence>
-
         </div>
-
       </motion.div>
     </div>
   );

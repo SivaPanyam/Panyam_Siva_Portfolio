@@ -30,8 +30,9 @@ export const SystemTelemetryInspector: React.FC = () => {
     animId = requestAnimationFrame(measureFps);
 
     const memInterval = setInterval(() => {
-      if ((performance as any).memory) {
-        setMemoryMB(Math.round((performance as any).memory.usedJSHeapSize / 1048576));
+      const perf = performance as Performance & { memory?: { usedJSHeapSize: number } };
+      if (perf.memory) {
+        setMemoryMB(Math.round(perf.memory.usedJSHeapSize / 1048576));
       } else {
         setMemoryMB(Math.floor(38 + Math.random() * 8));
       }
@@ -118,7 +119,7 @@ export const SystemTelemetryInspector: React.FC = () => {
                 <span className="text-zinc-500 flex items-center gap-1">
                   <Wifi className="w-2.5 h-2.5" /> Station Node:
                 </span>
-                <span className="text-zinc-200">Bangalore, IN [Edge Active]</span>
+                <span className="text-zinc-200">Bengaluru, IN [Edge Active]</span>
               </div>
             </div>
 

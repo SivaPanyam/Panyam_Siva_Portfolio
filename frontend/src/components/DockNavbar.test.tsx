@@ -1,32 +1,35 @@
 // frontend/src/components/DockNavbar.test.tsx
-import { render, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import DockNavbar from './DockNavbar';
 import { useUIStore } from '../store/uiStore';
 import '@testing-library/jest-dom';
 
 describe('DockNavbar Component', () => {
-  it('renders the dock navigation bar container', () => {
-    const { container } = render(<DockNavbar />);
-    const navElement = container.querySelector('nav');
+  it('renders sticky header and labeled primary navigation links', () => {
+    render(<DockNavbar />);
+    const navElement = screen.getByRole('navigation', { name: /Primary navigation/i });
     expect(navElement).toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: 'Siva Panyam' })).toHaveAttribute('href', '#home');
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '#projects');
+    expect(screen.getByRole('link', { name: 'Experience' })).toHaveAttribute('href', '#experience');
+    expect(screen.getByRole('link', { name: 'Education' })).toHaveAttribute('href', '#education');
+    expect(screen.getByRole('link', { name: /View résumé \(PDF\)/i })).toHaveAttribute(
+      'href',
+      '/Panyam_Siva_Resume.pdf'
+    );
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
   });
 
-  it('toggles terminal when Terminal icon is clicked', () => {
+  it('toggles terminal when Shell button is clicked', () => {
     const toggleTerminalSpy = vi.spyOn(useUIStore.getState(), 'toggleTerminal');
-    const { container } = render(<DockNavbar />);
-    
-    // Query by the Lucide terminal icon inside the button
-    const terminalSvg = container.querySelector('.lucide-terminal');
-    expect(terminalSvg).toBeInTheDocument();
-    
-    const terminalBtn = terminalSvg?.closest('div');
-    expect(terminalBtn).toBeInTheDocument();
-    
-    if (terminalBtn) {
-      fireEvent.click(terminalBtn);
-    }
-    
-    expect(toggleTerminalSpy).toHaveBeenCalled();
+    render(<DockNavbar />);
+
+    const shellBtn = screen.getByRole('button', { name: /Open developer shell/i });
+    expect(shellBtn).toBeInTheDocument();
+
+    fireEvent.click(shellBtn);
+    expect(toggleTerminalSpy).toHaveBeenCalledTimes(1);
   });
 });

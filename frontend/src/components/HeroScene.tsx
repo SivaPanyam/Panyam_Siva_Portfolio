@@ -5,7 +5,14 @@ import NeuralNetwork from './NeuralNetwork';
 import { useUIStore, THEME_CONFIGS } from '../store/uiStore';
 
 const HeroScene = () => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
   const { activeTheme } = useUIStore();
   const themeConfig = THEME_CONFIGS[activeTheme] || THEME_CONFIGS.default;
 
@@ -13,27 +20,49 @@ const HeroScene = () => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    checkMobile();
     window.addEventListener('resize', checkMobile);
+
+    const mediaQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+
+    if (mediaQuery) {
+      const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+      mediaQuery.addEventListener?.('change', handleChange);
+      return () => {
+        window.removeEventListener('resize', checkMobile);
+        mediaQuery.removeEventListener?.('change', handleChange);
+      };
+    }
+
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   return (
-    <div className="hero-canvas-container w-full h-full fixed inset-0 z-0 pointer-events-none transition-colors duration-700">
+    <div className="hero-canvas-container w-full h-full fixed inset-0 z-0 pointer-events-none transition-colors duration-700" aria-hidden="true">
       <Canvas camera={{ position: [0, 0, 7.5], fov: 60 }} data-testid="mock-canvas">
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={0.8} />
         <pointLight position={[-10, -10, -5]} intensity={0.5} />
-        
-        {/* Dynamic Persistent Neural Network reflecting Global Theme */}
-        <NeuralNetwork 
+
+        <NeuralNetwork
           pointColor={themeConfig.pointColor}
           lineColor={themeConfig.lineColor}
           pulseColor={themeConfig.pulseColor}
+          interactive={!prefersReducedMotion}
+          reducedMotion={prefersReducedMotion}
         />
-        
-        {/* Ambient starry backdrop */}
-        <Stars radius={100} depth={50} count={isMobile ? 1400 : 4000} factor={4} saturation={1} fade speed={1.2} />
+
+        <Stars
+          radius={100}
+          depth={50}
+          count={isMobile ? 1400 : 4000}
+          factor={4}
+          saturation={1}
+          fade
+          speed={prefersReducedMotion ? 0 : 1.2}
+        />
       </Canvas>
     </div>
   );
