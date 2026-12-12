@@ -41,7 +41,13 @@ const HeroScene = () => {
 
   return (
     <div className="hero-canvas-container w-full h-full fixed inset-0 z-0 pointer-events-none transition-colors duration-700" aria-hidden="true">
-      <Canvas camera={{ position: [0, 0, 7.5], fov: 60 }} data-testid="mock-canvas">
+      <Canvas
+        camera={{ position: [0, 0, 7.5], fov: 60 }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: false, powerPreference: 'high-performance' }}
+        frameloop={prefersReducedMotion ? 'demand' : 'always'}
+        data-testid="mock-canvas"
+      >
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={0.8} />
         <pointLight position={[-10, -10, -5]} intensity={0.5} />
@@ -57,7 +63,7 @@ const HeroScene = () => {
         <Stars
           radius={100}
           depth={50}
-          count={isMobile ? 1400 : 4000}
+          count={isMobile ? 450 : 1600}
           factor={4}
           saturation={1}
           fade

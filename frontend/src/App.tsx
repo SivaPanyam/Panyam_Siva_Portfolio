@@ -1,6 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { useUIStore } from './store/uiStore';
+import { useUIStore, type GlobalAccentTheme } from './store/uiStore';
 import { transitions } from './utils/motion';
 import BootSequence from './components/BootSequence';
 import DockNavbar from './components/DockNavbar';
@@ -25,6 +25,18 @@ import EducationSection from './components/EducationSection';
 import CommunitySection from './components/CommunitySection';
 import CertificationsShowcase from './components/CertificationsShowcase';
 import DesignLabSection from './components/DesignLabSection';
+import Aurora from './components/backgrounds/Aurora';
+import Squares from './components/backgrounds/Squares';
+import HalftoneReveal from './components/animations/HalftoneReveal';
+
+const AURORA_COLOR_STOPS: Record<GlobalAccentTheme, [string, string, string]> = {
+  default: ['#064e3b', '#22c55e', '#10b981'],
+  cyan: ['#083344', '#06b6d4', '#22d3ee'],
+  matrix: ['#052e16', '#39ff14', '#22c55e'],
+  amber: ['#451a03', '#f59e0b', '#fbbf24'],
+  violet: ['#2e1065', '#8b5cf6', '#c084fc'],
+  rose: ['#4c0519', '#f43f5e', '#fb7185'],
+};
 
 // Dynamically split chunks to reduce FCP payload
 const HeroScene = lazy(() => import('./components/HeroScene'));
@@ -42,6 +54,17 @@ function App() {
   } = useUIStore();
   const [isBooting, setIsBooting] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown'];
@@ -75,18 +98,43 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`text-zinc-100 min-h-screen relative font-mono overflow-x-hidden selection:bg-white selection:text-black transition-colors duration-700 theme-${activeTheme} ${
+        className={`bg-[#05060a] text-zinc-100 min-h-screen relative font-mono overflow-x-hidden selection:bg-white selection:text-black transition-colors duration-700 theme-${activeTheme} ${
           isDevModeActive ? 'dev-mode-active' : ''
         }`}
       >
+        <div className="fixed inset-0 z-0 pointer-events-none [mask-image:radial-gradient(ellipse_85%_75%_at_50%_30%,#000_25%,transparent_100%)]">
+          <Squares
+            direction="diagonal"
+            speed={isMobile ? 0 : 0.18}
+            borderColor="rgba(34, 197, 94, 0.08)"
+            squareSize={isMobile ? 56 : 48}
+            hoverFillColor="rgba(34, 197, 94, 0.14)"
+          />
+        </div>
+
+        <div
+          className="fixed inset-x-0 top-0 h-[72vh] max-h-[680px] z-0 pointer-events-none overflow-hidden opacity-45"
+          style={{
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 100%)'
+          }}
+        >
+          <Aurora
+            colorStops={AURORA_COLOR_STOPS[activeTheme] || AURORA_COLOR_STOPS.default}
+            amplitude={0.85}
+            blend={0.55}
+            speed={isMobile ? 0.25 : 0.45}
+          />
+        </div>
+
         <Suspense fallback={null}>
           <HeroScene />
         </Suspense>
 
-        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(14,165,233,0.12),transparent)]" />
-        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_bottom_left,rgba(99,102,241,0.06),transparent_50%)]" />
-        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.05),transparent_50%)]" />
-        <div className="fixed inset-0 z-30 pointer-events-none scanlines-overlay opacity-15" />
+        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_75%_65%_at_50%_18%,rgba(5,6,10,0.22),rgba(5,6,10,0.88)_78%,#05060a_100%)]" />
+        {isDevModeActive && (
+          <div className="fixed inset-0 z-30 pointer-events-none scanlines-overlay opacity-15" />
+        )}
 
         <AnimatePresence mode="wait">
           {isBooting ? (
@@ -112,67 +160,94 @@ function App() {
                 {/* 1. HERO SECTION */}
                 <section
                   id="home"
-                  className="min-h-[82vh] py-16 md:py-24 flex flex-col justify-center items-start text-left relative"
+                  className="min-h-[82vh] py-16 md:py-24 flex items-center relative"
                 >
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={transitions.easeSnappy}
-                    className="max-w-3xl space-y-6"
-                  >
-                    <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                      Bengaluru, India • Software Trainee Engineer @ XCEL Corp
-                    </p>
+                  <div className="w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_320px] gap-10 md:gap-12 items-center">
+                    <motion.div
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={transitions.easeSnappy}
+                      className="min-w-0 max-w-3xl space-y-6 text-left"
+                    >
+                      <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">
+                        <span
+                          className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e] mr-2 align-middle"
+                          aria-hidden="true"
+                        />
+                        Bengaluru, India • Software Trainee Engineer @ XCEL Corp
+                      </p>
 
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
-                      Siva Panyam
-                      <span className="block text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-300 mt-2">
-                        AI &amp; Software Engineering
-                      </span>
-                    </h1>
+                      <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
+                        Siva Panyam
+                        <span className="block text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-300 mt-2">
+                          AI &amp; Software Engineering
+                        </span>
+                      </h1>
 
-                    <p className="max-w-2xl text-zinc-200 text-sm sm:text-base md:text-lg leading-relaxed font-sans select-text">
-                      I’m a Software Trainee Engineer in Bengaluru. I build and test Python APIs, full-stack apps, and LLM agent workflows. Open to AI and software engineering internships.
-                    </p>
+                      <p className="max-w-2xl text-zinc-200 text-sm sm:text-base md:text-lg leading-relaxed font-sans select-text">
+                        I’m a Software Trainee Engineer in Bengaluru. I build and test Python APIs, full-stack apps, and LLM agent workflows. Open to AI and software engineering internships.
+                      </p>
 
-                    {/* Primary & Secondary CTAs */}
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <a
-                        href="#projects"
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                      >
-                        <span>View projects</span>
-                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                      </a>
+                      {/* Primary & Secondary CTAs */}
+                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                        <a
+                          href="#projects"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                        >
+                          <span>View projects</span>
+                          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                        </a>
 
-                      <a
-                        href="/Panyam_Siva_Resume.pdf"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                      >
-                        <FileText className="w-4 h-4" aria-hidden="true" />
-                        <span>View résumé (PDF)</span>
-                      </a>
+                        <a
+                          href="/Panyam_Siva_Resume.pdf"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                        >
+                          <FileText className="w-4 h-4" aria-hidden="true" />
+                          <span>View résumé (PDF)</span>
+                        </a>
 
-                      <a
-                        href="mailto:sivapanyam1@gmail.com"
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                      >
-                        <Mail className="w-4 h-4" aria-hidden="true" />
-                        <span>Email me</span>
-                      </a>
+                        <a
+                          href="mailto:sivapanyam1@gmail.com"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                        >
+                          <Mail className="w-4 h-4" aria-hidden="true" />
+                          <span>Email me</span>
+                        </a>
 
-                      <button
-                        type="button"
-                        onClick={toggleTerminal}
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                      >
-                        <TermIcon className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                        <span>Open interactive shell (`)</span>
-                      </button>
-                    </div>
-                  </motion.div>
+                        <button
+                          type="button"
+                          onClick={toggleTerminal}
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                        >
+                          <TermIcon className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                          <span>Open interactive shell (`)</span>
+                        </button>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={transitions.easeSnappy}
+                      className="min-w-0 flex justify-center md:justify-end"
+                    >
+                      <div className="relative aspect-square w-64 sm:w-72 lg:w-80 max-w-full mx-auto rounded-2xl border border-emerald-500/30 bg-[#0a0e17] shadow-[0_0_40px_-10px_rgba(34,197,94,0.35)] overflow-hidden">
+                        <HalftoneReveal
+                          src="/siva-portrait.jpg"
+                          alt="Portrait of Siva Panyam"
+                          mode="duotone"
+                          inkColor="#05060a"
+                          accentColor="#22c55e"
+                          paperColor="#0a0e17"
+                          revealRadius={160}
+                          wander
+                          intro
+                        />
+                      </div>
+                    </motion.div>
+                  </div>
                 </section>
 
                 {/* 2. PROJECTS SECTION */}

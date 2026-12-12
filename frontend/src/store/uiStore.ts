@@ -17,11 +17,11 @@ export const THEME_CONFIGS: Record<GlobalAccentTheme, ThemeConfig> = {
   default: {
     id: 'default',
     name: 'Monochrome Polar',
-    hex: '#ffffff',
-    glow: 'rgba(255, 255, 255, 0.4)',
-    pulseColor: '#ffffff',
-    lineColor: '#71717a', // clean neutral zinc/white line
-    pointColor: '#ffffff', // crisp pure white nodes
+    hex: '#22c55e',
+    glow: 'rgba(34, 197, 94, 0.45)',
+    pulseColor: '#22c55e',
+    lineColor: '#27272a',
+    pointColor: '#a7f3d0',
   },
   cyan: {
     id: 'cyan',

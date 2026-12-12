@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #000000;
+  --bg: #05060a;
   --text: #d4d4d8;
   --text-h: #ffffff;
   --accent: #ffffff;
@@ -80,7 +80,7 @@ code {
 
 /* Glassmorphism & High-Tech Overlays */
 .glass-panel {
-  background: rgba(9, 9, 11, 0.7);
+  background: rgba(5, 6, 10, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
