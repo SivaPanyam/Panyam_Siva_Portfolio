@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO Metadata -->
-    <title>Siva Panyam | AI &amp; Software Engineering</title>
+    <title>Panyam Siva | AI &amp; Software Engineering</title>
     <link rel="canonical" href="https://panyam-siva-portfolio.vercel.app/" />
     <meta name="description" content="Siva Panyam — Software Trainee Engineer in Bengaluru. Building and testing Python APIs, full-stack apps, and LLM agent workflows. Open to AI and software engineering internships." />
     <meta name="keywords" content="Siva Panyam, Software Trainee Engineer, AI Engineering, Python APIs, FastAPI, React, AgentBench Lite, Mastra Sentinel, Image Captioning, GitOps WarRoom, Bengaluru" />
@@ -56,7 +56,7 @@
         position: fixed;
         inset: 0;
         z-index: 9999;
-        background: radial-gradient(circle at 50% 35%, rgba(34, 197, 94, 0.12), #05060a 60%);
+        background: radial-gradient(circle at 50% 35%, rgba(244, 241, 234, 0.07), #05060a 60%);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -65,23 +65,71 @@
         padding: 1.5rem;
       }
 
-      .initial-loader-ring {
-        width: 44px;
-        height: 44px;
-        border-radius: 9999px;
-        border: 2px solid rgba(34, 197, 94, 0.2);
-        border-top-color: #22c55e;
-        animation: portfolio-spin 0.85s linear infinite;
+      .line-spiral {
+        width: 72px;
+        height: 72px;
+        display: block;
       }
 
-      @keyframes portfolio-spin {
+      .line-spiral path {
+        fill: none;
+        stroke-linecap: round;
+        transform-origin: 40px 40px;
+      }
+
+      .line-spiral .ls-1 {
+        stroke: rgba(244, 241, 234, 0.16);
+        stroke-width: 1.5;
+        animation: line-spiral-spin 4.2s linear infinite;
+      }
+
+      .line-spiral .ls-2 {
+        stroke: rgba(244, 241, 234, 0.32);
+        stroke-width: 1.5;
+        animation: line-spiral-spin 3.2s linear infinite reverse;
+      }
+
+      .line-spiral .ls-3 {
+        stroke: rgba(244, 241, 234, 0.55);
+        stroke-width: 1.75;
+        animation: line-spiral-spin 2.4s linear infinite;
+      }
+
+      .line-spiral .ls-4 {
+        stroke: #e4e4e7;
+        stroke-width: 1.75;
+        animation: line-spiral-spin 1.8s linear infinite reverse;
+      }
+
+      .line-spiral .ls-5 {
+        stroke: #f4f1ea;
+        stroke-width: 1.5;
+        animation: line-spiral-spin 1.3s linear infinite;
+      }
+
+      .line-spiral .ls-core {
+        fill: #f4f1ea;
+        animation: line-spiral-pulse 1.4s ease-in-out infinite;
+      }
+
+      @keyframes line-spiral-spin {
         to {
           transform: rotate(360deg);
         }
       }
 
+      @keyframes line-spiral-pulse {
+        0%, 100% {
+          opacity: 0.45;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .initial-loader-ring {
+        .line-spiral path,
+        .line-spiral .ls-core {
           animation: none;
         }
       }
@@ -90,11 +138,11 @@
         font-weight: 900;
         letter-spacing: 0.18em;
         font-size: 0.95rem;
-        color: #ffffff;
+        color: #f4f1ea;
       }
 
       .initial-loader-accent {
-        color: #22c55e;
+        color: #a1a1aa;
       }
 
       .initial-loader-sub {
@@ -174,13 +222,20 @@
   <body>
     <div id="root">
       <div class="initial-loader" aria-live="polite" aria-label="Loading portfolio">
-        <div class="initial-loader-ring" aria-hidden="true"></div>
+        <svg class="line-spiral" viewBox="0 0 80 80" aria-hidden="true">
+          <path class="ls-1" d="M 40 6 A 34 34 0 1 1 10 56" />
+          <path class="ls-2" d="M 40 12 A 28 28 0 1 1 14 50" />
+          <path class="ls-3" d="M 40 18 A 22 22 0 1 1 20 48" />
+          <path class="ls-4" d="M 40 24 A 16 16 0 1 1 26 46" />
+          <path class="ls-5" d="M 40 30 A 10 10 0 1 1 32 45" />
+          <circle class="ls-core" cx="40" cy="40" r="2.2" />
+        </svg>
         <div class="initial-loader-brand">PANYAMSIVA<span class="initial-loader-accent">.DEV</span></div>
         <div class="initial-loader-sub">Loading portfolio...</div>
       </div>
       <main class="crawler-shell">
         <header>
-          <h1>Siva Panyam — AI &amp; Software Engineering</h1>
+          <h1>Panyam Siva — AI &amp; Software Engineering</h1>
           <p>
             I’m a Software Trainee Engineer in Bengaluru. I build and test Python APIs, full-stack apps, and LLM agent workflows. Open to AI and software engineering internships.
           </p>

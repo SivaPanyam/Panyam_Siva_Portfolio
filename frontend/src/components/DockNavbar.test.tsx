@@ -6,12 +6,14 @@ import { useUIStore } from '../store/uiStore';
 import '@testing-library/jest-dom';
 
 describe('DockNavbar Component', () => {
-  it('renders sticky header and labeled primary navigation links', () => {
-    render(<DockNavbar />);
+  it('renders fixed header and labeled primary navigation links', () => {
+    const { container } = render(<DockNavbar />);
+    const header = container.querySelector('header');
+    expect(header).toHaveClass('fixed', 'top-0', 'inset-x-0');
     const navElement = screen.getByRole('navigation', { name: /Primary navigation/i });
     expect(navElement).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: 'Siva Panyam' })).toHaveAttribute('href', '#home');
+    expect(screen.getByRole('link', { name: 'Panyam Siva' })).toHaveAttribute('href', '#home');
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '#projects');
     expect(screen.getByRole('link', { name: 'Experience' })).toHaveAttribute('href', '#experience');
     expect(screen.getByRole('link', { name: 'Education' })).toHaveAttribute('href', '#education');

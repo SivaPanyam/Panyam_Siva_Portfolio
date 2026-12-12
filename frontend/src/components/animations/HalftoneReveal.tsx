@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const DEFAULT_SRC = '/siva-portrait.jpg';
 
@@ -36,930 +36,600 @@ export interface HalftoneRevealProps {
   style?: CSSProperties;
 }
 
-type Settings = {
-  fit: 'contain' | 'cover';
-  mode: number;
-  shape: number;
-  cellSize: number;
-  angle: number;
-  dotScale: number;
-  inkColor: string;
-  accentColor: string;
-  paperColor: string;
-  contrast: number;
-  brightness: number;
-  invert: boolean;
-  roughness: number;
-  misregistration: number;
-  revealRadius: number;
-  softness: number;
-  linger: number;
-  reverse: boolean;
-  wander: boolean;
-  clickBurst: boolean;
-  intro: boolean;
+type HalftoneCell = {
+  x: number;
+  y: number;
+  radius: number;
+  fill: string;
 };
 
-type MaskTarget = {
-  texture: WebGLTexture | null;
-  framebuffer: WebGLFramebuffer | null;
-  width: number;
-  height: number;
+type TrailPoint = {
+  x: number;
+  y: number;
+  radius: number;
+  alpha: number;
 };
 
-const VERTEX = `#version 300 es
-in vec2 aPosition;
-void main() {
-  gl_Position = vec4(aPosition, 0.0, 1.0);
-}`;
+type ClickBurst = {
+  x: number;
+  y: number;
+  age: number;
+  maxRadius: number;
+};
 
-const MASK = `#version 300 es
-precision highp float;
-uniform sampler2D uPrevious;
-uniform vec2 uTexture;
-uniform vec2 uView;
-uniform vec2 uFrom;
-uniform vec2 uTo;
-uniform float uRadius;
-uniform float uSoftness;
-uniform float uStrength;
-uniform float uFade;
-out vec4 outColor;
+const getPrefersReducedMotion = () =>
+  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-float segment(vec2 p, vec2 a, vec2 b) {
-  vec2 ab = b - a;
-  float h = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
-  return length(p - a - ab * h);
-}
+const usePrefersReducedMotion = () => {
+  const [prefersReduced, setPrefersReduced] = useState(getPrefersReducedMotion);
 
-void main() {
-  vec2 uv = gl_FragCoord.xy / uTexture;
-  vec2 p = vec2(uv.x, 1.0 - uv.y) * uView;
-  float trail = max(texture(uPrevious, uv).r - uFade, 0.0);
-  float band = max(uRadius * uSoftness, 1.0);
-  float brush = clamp((uRadius - segment(p, uFrom, uTo)) / band, 0.0, 1.0);
-  brush = brush * brush * (3.0 - 2.0 * brush);
-  outColor = vec4(max(trail, brush * uStrength), 0.0, 0.0, 1.0);
-}`;
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
 
-const VIEW = `#version 300 es
-precision highp float;
-uniform sampler2D uImage;
-uniform sampler2D uMask;
-uniform vec2 uResolution;
-uniform vec2 uView;
-uniform float uDpr;
-uniform vec4 uFrame;
-uniform float uTexels;
-uniform float uMode;
-uniform float uShape;
-uniform float uCell;
-uniform float uAngle;
-uniform float uScale;
-uniform vec3 uInk;
-uniform vec3 uAccent;
-uniform vec3 uPaper;
-uniform float uContrast;
-uniform float uBrightness;
-uniform float uInvert;
-uniform float uRough;
-uniform float uShift;
-uniform vec3 uMatte;
-uniform float uKey;
-uniform float uReverse;
-uniform float uIntro;
-uniform vec4 uBursts[4];
-uniform float uBurstWidth;
-out vec4 outColor;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = () => setPrefersReduced(mediaQuery.matches);
 
-const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
-const vec3 CYAN = vec3(0.0, 0.64, 0.93);
-const vec3 MAGENTA = vec3(0.92, 0.07, 0.56);
-const vec3 YELLOW = vec3(1.0, 0.91, 0.0);
-const vec3 KEY = vec3(0.11, 0.1, 0.12);
-const vec3 RED = vec3(1.0, 0.16, 0.12);
-const vec3 GREEN = vec3(0.12, 1.0, 0.3);
-const vec3 BLUE = vec3(0.16, 0.32, 1.0);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
-mat2 rotate(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat2(c, -s, s, c);
-}
+  return prefersReduced;
+};
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-vec4 photo(vec2 p, float lod, float margin) {
-  vec2 uv = (p - uFrame.xy) / uFrame.zw;
-  vec4 c = textureLod(uImage, clamp(uv, 0.0, 1.0), lod);
-  vec2 slack = margin * uCell / uFrame.zw;
-  vec2 inside = step(-slack, uv) * step(uv, 1.0 + slack);
-  float keep = inside.x * inside.y * c.a;
-  keep *= mix(1.0, smoothstep(0.05, 0.2, distance(c.rgb, uMatte)), uKey);
-  return vec4(c.rgb, keep);
-}
-
-float grade(float v) {
-  v = clamp((v - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0);
-  return mix(v, 1.0 - v, uInvert);
-}
-
-vec3 gradeColor(vec3 c) {
-  return vec3(grade(c.r), grade(c.g), grade(c.b));
-}
-
-vec3 tone(vec3 c) {
-  return pow(max(c, 0.0), vec3(1.5));
-}
-
-float press(float t, float alpha) {
-  return (0.05 + clamp(t, 0.0, 1.0) * 0.89) * alpha;
-}
-
-float plate(float t, float alpha) {
-  return (0.02 + clamp(t, 0.0, 1.0) * 0.92) * alpha;
-}
-
-vec3 decode(vec3 c) {
-  return pow(max(c, 0.0), vec3(2.2));
-}
-
-vec4 separate(vec3 color) {
-  vec3 target = clamp(tone(gradeColor(color)) / max(tone(uPaper), vec3(0.02)), 0.0, 1.0);
-  vec3 absorbC = 1.0 - decode(CYAN);
-  vec3 absorbM = 1.0 - decode(MAGENTA);
-  vec3 absorbY = 1.0 - decode(YELLOW);
-  float bright = pow(max(max(target.r, target.g), target.b), 0.4545);
-  float key = pow(clamp(1.0 - bright / 0.62, 0.0, 1.0), 1.4) * 0.95;
-  vec3 rest = clamp(target / max(1.0 - key * (1.0 - decode(KEY)), vec3(0.03)), 0.0, 1.0);
-  vec3 a = 1.0 - rest;
-  for (int i = 0; i < 3; i++) {
-    vec3 tc = 1.0 - a.x * absorbC;
-    vec3 tm = 1.0 - a.y * absorbM;
-    vec3 ty = 1.0 - a.z * absorbY;
-    mat3 slope = mat3(-absorbC * tm * ty, -absorbM * tc * ty, -absorbY * tc * tm);
-    if (abs(determinant(slope)) < 1e-6) break;
-    a = clamp(a - inverse(slope) * (tc * tm * ty - rest), 0.0, 1.0);
+const parseHexRgb = (hex: string, fallback: [number, number, number]): [number, number, number] => {
+  const cleaned = hex.trim().replace('#', '');
+  if (cleaned.length === 3) {
+    const r = parseInt(cleaned[0] + cleaned[0], 16);
+    const g = parseInt(cleaned[1] + cleaned[1], 16);
+    const b = parseInt(cleaned[2] + cleaned[2], 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) return [r, g, b];
+  } else if (cleaned.length === 6) {
+    const r = parseInt(cleaned.slice(0, 2), 16);
+    const g = parseInt(cleaned.slice(2, 4), 16);
+    const b = parseInt(cleaned.slice(4, 6), 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) return [r, g, b];
   }
-  return vec4(a, key);
-}
+  return fallback;
+};
 
-vec3 emit(vec3 color) {
-  vec3 target = max(tone(gradeColor(color)) - tone(uPaper), 0.0);
-  mat3 lights = mat3(decode(RED), decode(GREEN), decode(BLUE));
-  return clamp(inverse(lights) * target, 0.0, 1.0);
-}
+const mixRgb = (a: [number, number, number], b: [number, number, number], t: number): string => {
+  const clamped = Math.max(0, Math.min(1, t));
+  const r = Math.round(a[0] + (b[0] - a[0]) * clamped);
+  const g = Math.round(a[1] + (b[1] - a[1]) * clamped);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * clamped);
+  return `rgb(${r}, ${g}, ${bl})`;
+};
 
-float metric(vec2 f) {
-  if (uShape < 0.5) return length(f);
-  if (uShape < 1.5) return length(f * vec2(0.8, 1.15));
-  if (uShape < 2.5) return max(abs(f.x), abs(f.y));
-  if (uShape < 3.5) return abs(f.x) + abs(f.y);
-  if (uShape < 4.5) return abs(f.y);
-  return min(abs(f.x), abs(f.y));
-}
+const computeDrawRect = (
+  imgW: number,
+  imgH: number,
+  viewW: number,
+  viewH: number,
+  fit: 'contain' | 'cover'
+) => {
+  const imgAspect = imgW / Math.max(1, imgH);
+  const viewAspect = viewW / Math.max(1, viewH);
+  let drawW = viewW;
+  let drawH = viewH;
 
-float reach(float t) {
-  t = clamp(t, 0.0, 1.0);
-  if (uShape < 0.5) return t < 0.785 ? sqrt(t / 3.14159) : mix(0.5, 0.72, (t - 0.785) / 0.215);
-  if (uShape < 1.5) return t < 0.7 ? sqrt(t * 0.92 / 3.14159) : mix(0.4497, 0.72, (t - 0.7) / 0.3);
-  if (uShape < 2.5) return 0.5 * sqrt(t) + 0.02 * t;
-  if (uShape < 3.5) return t < 0.5 ? sqrt(t * 0.5) : 1.0 - sqrt((1.0 - t) * 0.5);
-  if (uShape < 4.5) return 0.52 * t;
-  return (1.0 - sqrt(1.0 - t)) * 0.5 + 0.02 * t;
-}
-
-vec2 center(vec2 p, float angle) {
-  vec2 q = rotate(angle) * p / uCell;
-  vec2 c = floor(q) + 0.5;
-  if (uShape > 3.5 && uShape < 4.5) c.x = q.x;
-  return rotate(-angle) * c * uCell;
-}
-
-float dots(vec2 p, float angle, float t, float seed, float grow) {
-  vec2 q = rotate(angle) * p / uCell;
-  float d = metric(fract(q) - 0.5);
-  d += (noise(p * 0.42 + seed * 17.0) - 0.5) * uRough * 0.18;
-  float r = reach(t) * uScale * grow;
-  float w = max(fwidth(d), 0.0001) * 0.75;
-  return smoothstep(r + w, r - w, d) * clamp(r / (w * 2.0), 0.0, 1.0);
-}
-
-float coverage(vec4 image) {
-  float shade = dot(tone(gradeColor(image.rgb)), LUMA);
-  float paper = dot(tone(uPaper), LUMA);
-  float span = dot(tone(uInk), LUMA) - paper;
-  float t = abs(span) < 0.02 ? 1.0 - shade : (shade - paper) / span;
-  return press(t, image.a);
-}
-
-float burst(vec2 p) {
-  float value = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec4 b = uBursts[i];
-    if (b.w <= 0.0) continue;
-    float offset = distance(p, b.xy) - b.z;
-    float edge = offset > 0.0 ? offset / (uBurstWidth * 0.35) : -offset / uBurstWidth;
-    value = max(value, clamp(1.0 - edge, 0.0, 1.0) * b.w);
-  }
-  return value;
-}
-
-void main() {
-  vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uDpr;
-  float lod = log2(max(uCell * uTexels, 1.0));
-  float base = uAngle;
-  vec2 drift = vec2(uShift, uShift * -0.6);
-
-  vec2 field = p / max(uView.x, uView.y) - uView / max(uView.x, uView.y) * 0.5;
-  float delay = length(field) * 1.15 + hash(floor(p / uCell)) * 0.06;
-  float grow = smoothstep(0.0, 1.0, clamp((uIntro * 1.7 - delay) / 0.45, 0.0, 1.0));
-
-  vec3 print = uPaper;
-  if (uMode < 0.5) {
-    float k = dots(p, base, coverage(photo(center(p, base), lod, 0.5)), 0.0, grow);
-    print = mix(uPaper, uInk, k);
-  } else if (uMode < 1.5) {
-    float second = base + 0.5236;
-    float tA = coverage(photo(center(p, base), lod, 0.5));
-    float tB = coverage(photo(center(p + drift, second) - drift, lod, 0.5));
-    float kA = dots(p, base, pow(tA, 1.9), 0.0, grow);
-    float kB = dots(p + drift, second, clamp(tB * 1.3, 0.0, 1.0) * 0.8, 1.0, grow);
-    if (dot(uPaper, LUMA) > 0.5) {
-      print = uPaper * mix(vec3(1.0), uAccent, kB) * mix(vec3(1.0), uInk, kA);
+  if (fit === 'contain') {
+    if (imgAspect > viewAspect) {
+      drawH = viewW / imgAspect;
     } else {
-      print = min(uPaper + uAccent * kB + uInk * kA, vec3(1.0));
+      drawW = viewH * imgAspect;
     }
-  } else if (dot(uPaper, LUMA) > 0.5) {
-    float ac = base - 0.5236;
-    float am = base + 0.5236;
-    float ay = base - 0.7854;
-    vec4 sc = photo(center(p + drift, ac) - drift, lod, 0.5);
-    vec4 sm = photo(center(p - drift, am) + drift, lod, 0.5);
-    vec4 sy = photo(center(p + drift.yx, ay) - drift.yx, lod, 0.5);
-    vec4 sk = photo(center(p, base), lod, 0.5);
-    float kc = sc.a > 0.0 ? dots(p + drift, ac, plate(separate(sc.rgb).x, sc.a), 1.0, grow) : 0.0;
-    float km = sm.a > 0.0 ? dots(p - drift, am, plate(separate(sm.rgb).y, sm.a), 2.0, grow) : 0.0;
-    float ky = sy.a > 0.0 ? dots(p + drift.yx, ay, plate(separate(sy.rgb).z, sy.a), 3.0, grow) : 0.0;
-    float kk = sk.a > 0.0 ? dots(p, base, plate(separate(sk.rgb).w, sk.a), 4.0, grow) : 0.0;
-    print = uPaper;
-    print *= mix(vec3(1.0), CYAN, kc);
-    print *= mix(vec3(1.0), MAGENTA, km);
-    print *= mix(vec3(1.0), YELLOW, ky);
-    print *= mix(vec3(1.0), KEY, kk);
+  } else if (imgAspect > viewAspect) {
+    drawW = viewH * imgAspect;
   } else {
-    float ar = base - 0.5236;
-    float ag = base + 0.5236;
-    vec4 sr = photo(center(p + drift, ar) - drift, lod, 0.5);
-    vec4 sg = photo(center(p - drift, ag) + drift, lod, 0.5);
-    vec4 sb = photo(center(p, base), lod, 0.5);
-    float kr = dots(p + drift, ar, plate(emit(sr.rgb).x, sr.a), 1.0, grow);
-    float kg = dots(p - drift, ag, plate(emit(sg.rgb).y, sg.a), 2.0, grow);
-    float kb = dots(p, base, plate(emit(sb.rgb).z, sb.a), 3.0, grow);
-    print = min(uPaper + RED * kr + GREEN * kg + BLUE * kb, vec3(1.0));
+    drawH = viewW / imgAspect;
   }
 
-  vec2 maskUv = vec2(p.x / uView.x, 1.0 - p.y / uView.y);
-  float shown = max(texture(uMask, maskUv).r, burst(p));
-  shown = mix(shown, 1.0 - shown, uReverse);
-  shown = shown * shown * (3.0 - 2.0 * shown);
-  vec2 q = rotate(base) * p / uCell;
-  float d = metric(fract(q) - 0.5);
-  float r = reach(1.0) * 1.08 * shown;
-  float w = max(fwidth(d), 0.0001) * 0.75;
-  float k = smoothstep(r + w, r - w, d) * clamp(r / (w * 2.0), 0.0, 1.0);
-  vec4 sharp = photo(p, 0.0, 0.0);
-  vec3 real = mix(uPaper, sharp.rgb, sharp.a);
-  outColor = vec4(mix(print, real, k), 1.0);
-}`;
-
-const MODES: Record<HalftoneRevealMode, number> = { mono: 0, duotone: 1, color: 2 };
-const SHAPES: Record<HalftoneRevealShape, number> = {
-  dot: 0,
-  ellipse: 1,
-  square: 2,
-  diamond: 3,
-  line: 4,
-  cross: 5,
-};
-const MAX_BURSTS = 4;
-const BURST_SECONDS = 1.3;
-const INTRO_SECONDS = 1.4;
-const MASK_SCALE = 0.5;
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  gl.deleteShader(shader);
-  return null;
+  return {
+    dx: (viewW - drawW) / 2,
+    dy: (viewH - drawH) / 2,
+    dw: drawW,
+    dh: drawH
+  };
 };
 
-const link = (gl: WebGL2RenderingContext, fragmentSource: string) => {
-  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
-  const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return null;
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aPosition');
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
-  gl.deleteProgram(program);
-  return null;
-};
+const drawCellShape = (
+  ctx: CanvasRenderingContext2D,
+  cell: HalftoneCell,
+  shape: HalftoneRevealShape
+) => {
+  const { x, y, radius } = cell;
+  if (radius <= 0.35) return;
 
-const locate = (gl: WebGL2RenderingContext, program: WebGLProgram, names: string[]) => {
-  const result: Record<string, WebGLUniformLocation | null> = {};
-  for (const name of names) {
-    result[name] = gl.getUniformLocation(program, name);
-  }
-  return result;
-};
+  ctx.fillStyle = cell.fill;
 
-const wanderAt = (t: number, w: number, h: number): [number, number] => [
-  w * (0.5 + 0.32 * Math.sin(t * 0.53) + 0.08 * Math.sin(t * 1.31 + 0.6)),
-  h * (0.5 + 0.27 * Math.sin(t * 0.71 + 1.1) + 0.07 * Math.cos(t * 1.57)),
-];
-
-const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement) => {
-  const size = 32;
-  context.canvas.width = size;
-  context.canvas.height = size;
-  context.clearRect(0, 0, size, size);
-  context.drawImage(image, 0, 0, size, size);
-  const data = context.getImageData(0, 0, size, size).data;
-  const sum = [0, 0, 0];
-  const squares = [0, 0, 0];
-  let count = 0;
-  let clear = 0;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (x > 0 && y > 0 && x < size - 1 && y < size - 1) continue;
-      const i = (y * size + x) * 4;
-      if (data[i + 3] < 250) clear++;
-      for (let c = 0; c < 3; c++) {
-        const v = data[i + c] / 255;
-        sum[c] += v;
-        squares[c] += v * v;
-      }
-      count++;
+  switch (shape) {
+    case 'square': {
+      const size = radius * 1.8;
+      ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      break;
+    }
+    case 'diamond': {
+      ctx.beginPath();
+      ctx.moveTo(x, y - radius * 1.15);
+      ctx.lineTo(x + radius * 1.15, y);
+      ctx.lineTo(x, y + radius * 1.15);
+      ctx.lineTo(x - radius * 1.15, y);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'ellipse': {
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius * 1.2, radius * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'line': {
+      const half = radius * 1.25;
+      const thick = Math.max(1, radius * 0.55);
+      ctx.fillRect(x - half, y - thick / 2, half * 2, thick);
+      break;
+    }
+    case 'cross': {
+      const arm = radius * 1.2;
+      const thick = Math.max(1, radius * 0.5);
+      ctx.fillRect(x - arm, y - thick / 2, arm * 2, thick);
+      ctx.fillRect(x - thick / 2, y - arm, thick, arm * 2);
+      break;
+    }
+    case 'dot':
+    default: {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      break;
     }
   }
-  const matte = [sum[0] / count, sum[1] / count, sum[2] / count];
-  const spread =
-    matte.reduce((total, mean, c) => total + Math.sqrt(Math.max(0, squares[c] / count - mean * mean)), 0) / 3;
-  return { matte, plain: clear < count * 0.5 && spread < 0.06 };
 };
 
 export default function HalftoneReveal({
   src = DEFAULT_SRC,
-  alt = 'Portrait of Siva Panyam',
+  alt = '',
   fit = 'cover',
   mode = 'duotone',
   shape = 'dot',
-  cellSize = 6,
-  angle = 45,
+  cellSize = 7,
+  angle = 0,
   dotScale = 1,
-  inkColor,
+  inkColor = '#059669',
   color,
-  accentColor = '#22c55e',
-  paperColor = '#0a0e17',
-  contrast = 1.1,
+  accentColor = '#4ade80',
+  paperColor = '#05060a',
+  contrast = 1.2,
   brightness = 0,
   invert = false,
-  roughness = 0,
-  misregistration = 0,
-  revealRadius = 160,
-  softness = 0.6,
-  linger = 1.2,
+  revealRadius = 75,
+  softness = 0.45,
+  linger = 0.65,
   reverse = false,
   wander = true,
   clickBurst = true,
   intro = true,
-  reducedMotion = false,
+  reducedMotion,
   className = '',
-  style,
+  style
 }: HalftoneRevealProps) {
+  const systemReducedMotion = usePrefersReducedMotion();
+  const isReducedMotion = reducedMotion ?? systemReducedMotion;
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const wakeRef = useRef<(() => void) | null>(null);
+  const [canvasReady, setCanvasReady] = useState(false);
 
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return false;
-    }
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const settingsRef = useRef({
+    fit,
+    mode,
+    shape,
+    cellSize,
+    angle,
+    dotScale,
+    inkColor: color ?? inkColor,
+    accentColor,
+    paperColor,
+    contrast,
+    brightness,
+    invert,
+    revealRadius,
+    softness,
+    linger,
+    reverse,
+    wander,
+    clickBurst,
+    intro
   });
 
-  const [readySrc, setReadySrc] = useState<string | null>(null);
-
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleChange = (event: MediaQueryListEvent) => {
-      setPrefersReducedMotion(event.matches);
-    };
-    mediaQuery.addEventListener?.('change', handleChange);
-    return () => {
-      mediaQuery.removeEventListener?.('change', handleChange);
-    };
-  }, []);
-
-  const isReducedMotion = reducedMotion || prefersReducedMotion;
-  const webglReady = !isReducedMotion && readySrc === src;
-
-  const settings = useMemo<Settings>(
-    () => ({
-      fit,
-      mode: MODES[mode] ?? 1,
-      shape: SHAPES[shape] ?? 0,
-      cellSize: clamp(cellSize, 2, 80),
-      angle,
-      dotScale: clamp(dotScale, 0.2, 2),
-      inkColor: String(inkColor ?? color ?? '#05060a'),
-      accentColor: String(accentColor),
-      paperColor: String(paperColor),
-      contrast,
-      brightness,
-      invert,
-      roughness: clamp(roughness, 0, 1),
-      misregistration: clamp(misregistration, 0, 1),
-      revealRadius: Math.max(0, revealRadius),
-      softness: clamp(softness, 0, 1),
-      linger: Math.max(0, linger),
-      reverse,
-      wander,
-      clickBurst,
-      intro,
-    }),
-    [
+    settingsRef.current = {
       fit,
       mode,
       shape,
       cellSize,
       angle,
       dotScale,
-      inkColor,
-      color,
+      inkColor: color ?? inkColor,
       accentColor,
       paperColor,
       contrast,
       brightness,
       invert,
-      roughness,
-      misregistration,
       revealRadius,
       softness,
       linger,
       reverse,
       wander,
       clickBurst,
-      intro,
-    ]
-  );
-
-  const settingsRef = useRef<Settings>(settings);
+      intro
+    };
+  }, [
+    fit,
+    mode,
+    shape,
+    cellSize,
+    angle,
+    dotScale,
+    inkColor,
+    color,
+    accentColor,
+    paperColor,
+    contrast,
+    brightness,
+    invert,
+    revealRadius,
+    softness,
+    linger,
+    reverse,
+    wander,
+    clickBurst,
+    intro
+  ]);
 
   useEffect(() => {
-    settingsRef.current = settings;
-    wakeRef.current?.();
-  }, [settings]);
-
-  useEffect(() => {
-    if (isReducedMotion) return undefined;
+    if (isReducedMotion) {
+      return;
+    }
 
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas || typeof WebGL2RenderingContext === 'undefined') {
-      return undefined;
-    }
+    if (!container || !canvas) return;
 
-    let gl: WebGL2RenderingContext | null = null;
-    try {
-      gl = canvas.getContext('webgl2', {
-        alpha: false,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        preserveDrawingBuffer: false,
-      });
-    } catch {
-      gl = null;
-    }
-    if (!gl) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const maskProgram = link(gl, MASK);
-    const viewProgram = link(gl, VIEW);
-    if (!maskProgram || !viewProgram) {
-      if (maskProgram) gl.deleteProgram(maskProgram);
-      if (viewProgram) gl.deleteProgram(viewProgram);
-      return undefined;
-    }
+    const offscreen = document.createElement('canvas');
+    const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
+    const maskCanvas = document.createElement('canvas');
+    const maskCtx = maskCanvas.getContext('2d');
+    const revealCanvas = document.createElement('canvas');
+    const revealCtx = revealCanvas.getContext('2d');
 
-    const maskUniforms = locate(gl, maskProgram, [
-      'uPrevious',
-      'uTexture',
-      'uView',
-      'uFrom',
-      'uTo',
-      'uRadius',
-      'uSoftness',
-      'uStrength',
-      'uFade',
-    ]);
-    const viewUniforms = locate(gl, viewProgram, [
-      'uImage',
-      'uMask',
-      'uResolution',
-      'uView',
-      'uDpr',
-      'uFrame',
-      'uTexels',
-      'uMode',
-      'uShape',
-      'uCell',
-      'uAngle',
-      'uScale',
-      'uInk',
-      'uAccent',
-      'uPaper',
-      'uContrast',
-      'uBrightness',
-      'uInvert',
-      'uRough',
-      'uShift',
-      'uMatte',
-      'uKey',
-      'uReverse',
-      'uIntro',
-      'uBursts',
-      'uBurstWidth',
-    ]);
+    if (!offCtx || !maskCtx || !revealCtx) return;
 
-    const vao = gl.createVertexArray();
-    const buffer = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
-
-    const floatMask = !!gl.getExtension('EXT_color_buffer_float');
-    const imageTexture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, imageTexture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
-    const createMask = (width: number, height: number): MaskTarget => {
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      if (floatMask) {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.HALF_FLOAT, null);
-      } else {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      }
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const framebuffer = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-      gl.clearColor(0, 0, 0, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      return { texture, framebuffer, width, height };
-    };
-
-    const destroyMask = (target: MaskTarget) => {
-      gl.deleteFramebuffer(target.framebuffer);
-      gl.deleteTexture(target.texture);
-    };
-
-    let masks = [createMask(2, 2), createMask(2, 2)];
-
-    let probe: CanvasRenderingContext2D | null = null;
-    try {
-      probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    } catch {
-      probe = null;
-    }
-
-    const colorCache = new Map<string, number[]>();
-    const bursts: { x: number; y: number; start: number }[] = [];
-    const burstData = new Float32Array(MAX_BURSTS * 4);
-    const pointer = { x: 0, y: 0, inside: false, fresh: true, placed: false };
-    const brush = { x: 0, y: 0, px: 0, py: 0 };
-    const state = {
-      width: 1,
-      height: 1,
-      dpr: 1,
-      image: null as HTMLImageElement | null,
-      matte: [0, 0, 0] as number[],
-      key: 0,
-      introStart: 0,
-      presence: 0,
-      drift: 0,
-      trailUntil: 0,
-    };
-    let raf = 0;
-    let last = 0;
-    let visible = true;
     let alive = true;
-    let readySignaled = false;
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let cells: HalftoneCell[] = [];
+    let imageLoaded = false;
 
-    const toRgb = (value: string): number[] => {
-      const cached = colorCache.get(value);
-      if (cached) return cached;
-      let rgb = [0, 0, 0];
-      if (probe && value) {
-        probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#000000';
-        probe.fillStyle = /^[0-9a-f]{3,8}$/i.test(value) ? `#${value}` : value;
-        probe.fillRect(0, 0, 1, 1);
-        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-        rgb = [r / 255, g / 255, b / 255];
-      }
-      colorCache.set(value, rgb);
-      return rgb;
-    };
+    let pointerInside = false;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let lastTrailX = -999;
+    let lastTrailY = -999;
+    let lastFrameTime = performance.now();
+    let introElapsed = 0;
 
-    const frameRect = (s: Settings) => {
-      const { image, width, height } = state;
-      if (!image || image.naturalWidth === 0 || image.naturalHeight === 0) return [0, 0, width, height];
-      const scale = (s.fit === 'cover' ? Math.max : Math.min)(
-        width / image.naturalWidth,
-        height / image.naturalHeight
-      );
-      const w = image.naturalWidth * scale;
-      const h = image.naturalHeight * scale;
-      return [(width - w) / 2, (height - h) / 2, w, h];
-    };
+    const trail: TrailPoint[] = [];
+    const bursts: ClickBurst[] = [];
 
-    let resizePending = false;
-    const applyResize = () => {
-      const width = Math.max(1, container.clientWidth);
-      const height = Math.max(1, container.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      state.width = width;
-      state.height = height;
-      state.dpr = dpr;
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      const mw = Math.max(2, Math.round(width * MASK_SCALE));
-      const mh = Math.max(2, Math.round(height * MASK_SCALE));
-      if (mw !== masks[0].width || mh !== masks[0].height) {
-        const previous = masks;
-        masks = [createMask(mw, mh), createMask(mw, mh)];
-        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous[0].framebuffer);
-        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, masks[0].framebuffer);
-        gl.blitFramebuffer(0, 0, previous[0].width, previous[0].height, 0, 0, mw, mh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        previous.forEach(destroyMask);
-      }
-      if (!pointer.placed) {
-        pointer.x = width / 2;
-        pointer.y = height / 2;
-      }
-    };
+    const image = new Image();
+    image.decoding = 'async';
 
-    const drawMask = (s: Settings, dt: number) => {
-      const minimum = floatMask ? 0 : 1.5 / 255;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, masks[1].framebuffer);
-      gl.viewport(0, 0, masks[1].width, masks[1].height);
-      gl.useProgram(maskProgram);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, masks[0].texture);
-      gl.uniform1i(maskUniforms.uPrevious, 0);
-      gl.uniform2f(maskUniforms.uTexture, masks[1].width, masks[1].height);
-      gl.uniform2f(maskUniforms.uView, state.width, state.height);
-      gl.uniform2f(maskUniforms.uFrom, brush.px, brush.py);
-      gl.uniform2f(maskUniforms.uTo, brush.x, brush.y);
-      gl.uniform1f(maskUniforms.uRadius, s.revealRadius * (0.45 + 0.55 * state.presence));
-      gl.uniform1f(maskUniforms.uSoftness, s.softness);
-      gl.uniform1f(maskUniforms.uStrength, state.presence);
-      gl.uniform1f(maskUniforms.uFade, Math.max(s.linger > 0 ? dt / s.linger : 1, minimum));
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      masks.reverse();
-    };
+    const buildGrid = () => {
+      if (!imageLoaded || width <= 0 || height <= 0) return;
 
-    const drawView = (s: Settings, now: number) => {
-      const [fx, fy, fw, fh] = frameRect(s);
-      const image = state.image;
-      const introProgress = !image
-        ? 0
-        : !s.intro
-          ? 1
-          : Math.min(1, (now - state.introStart) / 1000 / INTRO_SECONDS);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(viewProgram);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, imageTexture);
-      gl.uniform1i(viewUniforms.uImage, 0);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, masks[0].texture);
-      gl.uniform1i(viewUniforms.uMask, 1);
-      gl.uniform2f(viewUniforms.uResolution, canvas.width, canvas.height);
-      gl.uniform2f(viewUniforms.uView, state.width, state.height);
-      gl.uniform1f(viewUniforms.uDpr, canvas.width / state.width);
-      gl.uniform4f(viewUniforms.uFrame, fx, fy, fw, fh);
-      gl.uniform1f(viewUniforms.uTexels, image && fw > 0 ? image.naturalWidth / fw : 1);
-      gl.uniform1f(viewUniforms.uMode, s.mode);
-      gl.uniform1f(viewUniforms.uShape, s.shape);
-      gl.uniform1f(viewUniforms.uCell, s.cellSize);
-      gl.uniform1f(viewUniforms.uAngle, (s.angle * Math.PI) / 180);
-      gl.uniform1f(viewUniforms.uScale, s.dotScale);
-      gl.uniform3fv(viewUniforms.uInk, toRgb(s.inkColor));
-      gl.uniform3fv(viewUniforms.uAccent, toRgb(s.accentColor));
-      gl.uniform3fv(viewUniforms.uPaper, toRgb(s.paperColor));
-      gl.uniform1f(viewUniforms.uContrast, s.contrast);
-      gl.uniform1f(viewUniforms.uBrightness, s.brightness);
-      gl.uniform1f(viewUniforms.uInvert, s.invert ? 1 : 0);
-      gl.uniform1f(viewUniforms.uRough, s.roughness);
-      gl.uniform1f(viewUniforms.uShift, s.misregistration * s.cellSize * 0.35);
-      gl.uniform3fv(viewUniforms.uMatte, state.matte);
-      gl.uniform1f(viewUniforms.uKey, state.key);
-      gl.uniform1f(viewUniforms.uReverse, s.reverse ? 1 : 0);
-      gl.uniform1f(viewUniforms.uIntro, 1 - (1 - introProgress) * (1 - introProgress));
-      gl.uniform4fv(viewUniforms.uBursts, burstData);
-      gl.uniform1f(viewUniforms.uBurstWidth, Math.max(60, s.revealRadius * 0.9));
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindVertexArray(null);
-      return introProgress;
-    };
-
-    const wake = () => {
-      if (!raf && alive && visible && !document.hidden) {
-        raf = requestAnimationFrame(frame);
-      }
-    };
-
-    const frame = (now: number) => {
-      raf = 0;
-      if (resizePending) {
-        resizePending = false;
-        applyResize();
-      }
-      if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
-      const dt = last ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 1 / 60;
-      last = now;
+      const step = Math.max(4, Math.round(s.cellSize || 7));
+      const { dx, dy, dw, dh } = computeDrawRect(
+        image.naturalWidth || width,
+        image.naturalHeight || height,
+        width,
+        height,
+        s.fit
+      );
 
-      const wandering = s.wander;
-      let targetX = pointer.x;
-      let targetY = pointer.y;
-      if (!pointer.inside && wandering) {
-        state.drift = Math.min(1, state.drift + dt / 1.2);
-        const [wx, wy] = wanderAt(now / 1000, state.width, state.height);
-        const k = state.drift * state.drift * (3 - 2 * state.drift);
-        targetX += (wx - targetX) * k;
-        targetY += (wy - targetY) * k;
-      } else {
-        state.drift = 0;
-      }
-      const engaged = pointer.inside || wandering;
-      state.presence += ((engaged ? 1 : 0) - state.presence) * (1 - Math.exp(-dt / 0.16));
-      if (pointer.fresh) {
-        brush.x = brush.px = targetX;
-        brush.y = brush.py = targetY;
-        pointer.fresh = false;
-      } else {
-        const follow = 1 - Math.exp(-dt / 0.035);
-        brush.x += (targetX - brush.x) * follow;
-        brush.y += (targetY - brush.y) * follow;
-      }
+      offscreen.width = width;
+      offscreen.height = height;
+      maskCanvas.width = width;
+      maskCanvas.height = height;
+      revealCanvas.width = width;
+      revealCanvas.height = height;
 
-      burstData.fill(0);
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        if ((now - bursts[i].start) / 1000 >= BURST_SECONDS) bursts.splice(i, 1);
-      }
-      bursts.forEach((b, i) => {
-        const k = Math.max(0, (now - b.start) / 1000 / BURST_SECONDS);
-        const reach = Math.hypot(Math.max(b.x, state.width - b.x), Math.max(b.y, state.height - b.y)) + 80;
-        burstData[i * 4] = b.x;
-        burstData[i * 4 + 1] = b.y;
-        burstData[i * 4 + 2] = reach * Math.sin((k * Math.PI) / 2);
-        burstData[i * 4 + 3] = 1 - k * k * k;
-      });
+      offCtx.clearRect(0, 0, width, height);
+      offCtx.drawImage(image, dx, dy, dw, dh);
 
-      if (state.presence > 0.002) state.trailUntil = now + s.linger * 1000 + 200;
-      drawMask(s, dt);
-      brush.px = brush.x;
-      brush.py = brush.y;
-      const introProgress = drawView(s, now);
-
-      if (state.image && !readySignaled) {
-        readySignaled = true;
-        setReadySrc(src);
+      let pixels: Uint8ClampedArray;
+      try {
+        pixels = offCtx.getImageData(0, 0, width, height).data;
+      } catch {
+        return;
       }
 
-      const busy =
-        engaged ||
-        state.presence > 0.002 ||
-        bursts.length > 0 ||
-        now < state.trailUntil ||
-        (state.image !== null && introProgress < 1);
-      if (busy) {
-        raf = requestAnimationFrame(frame);
-      } else {
-        last = 0;
+      const inkRgb = parseHexRgb(s.inkColor, [5, 150, 105]);
+      const accentRgb = parseHexRgb(s.accentColor, [74, 222, 128]);
+      const nextCells: HalftoneCell[] = [];
+
+      const rad = ((s.angle || 0) * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const cxOrigin = width / 2;
+      const cyOrigin = height / 2;
+      const diag = Math.hypot(width, height) / 2 + step;
+
+      for (let gy = -diag; gy <= diag; gy += step) {
+        for (let gx = -diag; gx <= diag; gx += step) {
+          const cx = Math.round(cxOrigin + gx * cos - gy * sin);
+          const cy = Math.round(cyOrigin + gx * sin + gy * cos);
+          if (cx < 0 || cx >= width || cy < 0 || cy >= height) continue;
+
+          const idx = (cy * width + cx) * 4;
+          const alpha = pixels[idx + 3] / 255;
+          if (alpha < 0.05) continue;
+
+          const r = pixels[idx];
+          const g = pixels[idx + 1];
+          const b = pixels[idx + 2];
+
+          let lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+          lum = (lum - 0.5) * s.contrast + 0.5 + s.brightness;
+          lum = Math.max(0, Math.min(1, lum));
+          if (s.invert) lum = 1 - lum;
+
+          const radius = step * 0.48 * s.dotScale * (0.14 + 0.86 * lum);
+          let fill: string;
+          if (s.mode === 'color') {
+            fill = `rgb(${r}, ${g}, ${b})`;
+          } else if (s.mode === 'mono') {
+            fill = mixRgb(inkRgb, inkRgb, 1);
+          } else {
+            fill = mixRgb(inkRgb, accentRgb, Math.pow(lum, 0.85));
+          }
+
+          nextCells.push({ x: cx, y: cy, radius, fill });
+        }
       }
+
+      cells = nextCells;
     };
 
     const resize = () => {
-      resizePending = true;
-      wake();
+      const rect = container.getBoundingClientRect();
+      const nextW = Math.max(1, Math.round(rect.width || container.clientWidth || 320));
+      const nextH = Math.max(1, Math.round(rect.height || container.clientHeight || 320));
+      const nextDpr = Math.min(2, window.devicePixelRatio || 1);
+
+      if (nextW === width && nextH === height && nextDpr === dpr) return;
+
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      if (currentX === 0 && currentY === 0) {
+        currentX = width * 0.5;
+        currentY = height * 0.42;
+        targetX = currentX;
+        targetY = currentY;
+      }
+
+      buildGrid();
     };
 
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.decoding = 'async';
-    image.onload = () => {
+    const drawSoftCircle = (
+      targetCtx: CanvasRenderingContext2D,
+      cx: number,
+      cy: number,
+      radius: number,
+      alpha: number,
+      soft: number
+    ) => {
+      if (radius <= 1 || alpha <= 0.01) return;
+      const innerStop = Math.max(0, Math.min(0.85, 1 - soft));
+      const grad = targetCtx.createRadialGradient(cx, cy, radius * innerStop * 0.4, cx, cy, radius);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      grad.addColorStop(innerStop, `rgba(255, 255, 255, ${alpha * 0.72})`);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      targetCtx.fillStyle = grad;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      targetCtx.fill();
+    };
+
+    const renderFrame = (now: number) => {
       if (!alive) return;
-      gl.bindTexture(gl.TEXTURE_2D, imageTexture);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (probe) {
-        try {
-          const edge = measureEdge(probe, image);
-          state.matte = edge.matte;
-          state.key = edge.plain ? 1 : 0;
-        } catch {
-          state.key = 0;
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      introElapsed += dt;
+
+      if (!imageLoaded || cells.length === 0 || width <= 0 || height <= 0) {
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+
+      const s = settingsRef.current;
+      const t = now * 0.001;
+
+      if (!pointerInside && s.wander) {
+        targetX = width * (0.5 + 0.25 * Math.sin(t * 0.75));
+        targetY = height * (0.44 + 0.22 * Math.sin(t * 1.15 + 0.6));
+      }
+
+      const ease = 1 - Math.exp(-dt * (pointerInside ? 14 : 4.5));
+      currentX += (targetX - currentX) * ease;
+      currentY += (targetY - currentY) * ease;
+
+      const baseRadius = Math.max(36, Math.min(width, height) * (s.revealRadius / 320));
+      const introScale = s.intro ? Math.min(1, introElapsed / 0.55) : 1;
+      const activeRadius = baseRadius * introScale;
+
+      if ((pointerInside || s.wander) && Math.hypot(currentX - lastTrailX, currentY - lastTrailY) >= 5) {
+        trail.push({
+          x: currentX,
+          y: currentY,
+          radius: activeRadius * 0.88,
+          alpha: 0.75
+        });
+        if (trail.length > 26) trail.shift();
+        lastTrailX = currentX;
+        lastTrailY = currentY;
+      }
+
+      const decayRate = 1 / (0.25 + Math.max(0.1, s.linger) * 1.4);
+      for (let i = trail.length - 1; i >= 0; i -= 1) {
+        trail[i].alpha -= dt * decayRate;
+        if (trail[i].alpha <= 0.01) {
+          trail.splice(i, 1);
         }
       }
-      state.image = image;
-      state.introStart = performance.now();
-      wake();
+
+      for (let i = bursts.length - 1; i >= 0; i -= 1) {
+        bursts[i].age += dt;
+        if (bursts[i].age >= 0.7) {
+          bursts.splice(i, 1);
+        }
+      }
+
+      // 1. Paint halftone background & dot matrix
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = s.paperColor;
+      ctx.fillRect(0, 0, width, height);
+
+      for (let i = 0; i < cells.length; i += 1) {
+        drawCellShape(ctx, cells[i], s.shape);
+      }
+
+      // 2. Build feathered spotlight + trail + burst reveal mask
+      maskCtx.clearRect(0, 0, width, height);
+      for (let i = 0; i < trail.length; i += 1) {
+        const pt = trail[i];
+        drawSoftCircle(maskCtx, pt.x, pt.y, pt.radius, pt.alpha * 0.75, s.softness);
+      }
+      if (pointerInside || s.wander) {
+        drawSoftCircle(maskCtx, currentX, currentY, activeRadius, 0.96, s.softness);
+      }
+      for (let i = 0; i < bursts.length; i += 1) {
+        const burst = bursts[i];
+        const progress = burst.age / 0.7;
+        const burstRadius = burst.maxRadius * (0.25 + 0.95 * progress);
+        const burstAlpha = (1 - progress) * 0.95;
+        drawSoftCircle(maskCtx, burst.x, burst.y, burstRadius, burstAlpha, 0.5);
+      }
+
+      // 3. Composite full-color portrait through mask
+      revealCtx.globalCompositeOperation = 'source-over';
+      revealCtx.clearRect(0, 0, width, height);
+      revealCtx.drawImage(maskCanvas, 0, 0);
+      revealCtx.globalCompositeOperation = 'source-in';
+      revealCtx.drawImage(offscreen, 0, 0);
+
+      if (s.reverse) {
+        ctx.globalCompositeOperation = 'destination-over';
+      }
+      ctx.drawImage(revealCanvas, 0, 0, width, height);
+      ctx.globalCompositeOperation = 'source-over';
+
+      // 4. Crisp emerald ripple ring for click bursts
+      for (let i = 0; i < bursts.length; i += 1) {
+        const burst = bursts[i];
+        const progress = burst.age / 0.7;
+        const ringRadius = burst.maxRadius * (0.25 + 0.95 * progress);
+        ctx.strokeStyle = s.accentColor;
+        ctx.globalAlpha = (1 - progress) * 0.65;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(burst.x, burst.y, ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      setCanvasReady(true);
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    const getLocalCoords = (event: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    };
+
+    const onMove = (event: PointerEvent) => {
+      const coords = getLocalCoords(event);
+      if (!pointerInside) {
+        currentX = coords.x;
+        currentY = coords.y;
+      }
+      pointerInside = true;
+      targetX = coords.x;
+      targetY = coords.y;
+    };
+
+    const onLeave = () => {
+      pointerInside = false;
+    };
+
+    const onDown = (event: PointerEvent) => {
+      const coords = getLocalCoords(event);
+      pointerInside = true;
+      targetX = coords.x;
+      targetY = coords.y;
+      currentX = coords.x;
+      currentY = coords.y;
+
+      if (settingsRef.current.clickBurst) {
+        bursts.push({
+          x: coords.x,
+          y: coords.y,
+          age: 0,
+          maxRadius: Math.max(95, Math.min(width, height) * 0.42)
+        });
+        if (bursts.length > 6) bursts.shift();
+      }
+    };
+
+    image.onload = () => {
+      if (!alive) return;
+      imageLoaded = true;
+      resize();
+      buildGrid();
     };
     image.src = src;
 
-    const locatePointer = (event: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
-      pointer.placed = true;
-    };
-    const onMove = (event: PointerEvent) => {
-      locatePointer(event);
-      if (!pointer.inside) {
-        pointer.inside = true;
-        pointer.fresh = true;
-      }
-      wake();
-    };
-    const onLeave = () => {
-      pointer.inside = false;
-      wake();
-    };
-    const onDown = (event: PointerEvent) => {
-      onMove(event);
-      if (!settingsRef.current.clickBurst || (event.pointerType === 'mouse' && event.button !== 0)) return;
-      bursts.push({ x: pointer.x, y: pointer.y, start: performance.now() });
-      if (bursts.length > MAX_BURSTS) bursts.shift();
-    };
-    const onVisibility = () => {
-      last = 0;
-      if (!document.hidden) wake();
-    };
+    if (image.complete && image.naturalWidth > 0) {
+      imageLoaded = true;
+      resize();
+      buildGrid();
+    }
 
     container.addEventListener('pointermove', onMove, { passive: true });
     container.addEventListener('pointerenter', onMove, { passive: true });
     container.addEventListener('pointerdown', onDown, { passive: true });
     container.addEventListener('pointerleave', onLeave, { passive: true });
     container.addEventListener('pointercancel', onLeave, { passive: true });
-    document.addEventListener('visibilitychange', onVisibility);
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -969,50 +639,22 @@ export default function HalftoneReveal({
       window.addEventListener('resize', resize);
     }
 
-    let intersection: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
-      intersection = new IntersectionObserver((entries) => {
-        visible = entries.some((entry) => entry.isIntersecting);
-        if (visible) {
-          last = 0;
-          wake();
-        }
-      });
-      intersection.observe(container);
-    }
-
     resize();
-
-    wakeRef.current = () => {
-      if (!raf && alive && visible && state.image) {
-        drawView(settingsRef.current, performance.now());
-        wake();
-      }
-    };
+    rafId = requestAnimationFrame(renderFrame);
 
     return () => {
       alive = false;
-      cancelAnimationFrame(raf);
-      wakeRef.current = null;
+      cancelAnimationFrame(rafId);
       image.onload = null;
       resizeObserver?.disconnect();
       if (!resizeObserver) {
         window.removeEventListener('resize', resize);
       }
-      intersection?.disconnect();
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerenter', onMove);
       container.removeEventListener('pointerdown', onDown);
       container.removeEventListener('pointerleave', onLeave);
       container.removeEventListener('pointercancel', onLeave);
-      document.removeEventListener('visibilitychange', onVisibility);
-      masks.forEach(destroyMask);
-      gl.deleteTexture(imageTexture);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(maskProgram);
-      gl.deleteProgram(viewProgram);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, [src, isReducedMotion]);
 
@@ -1021,8 +663,8 @@ export default function HalftoneReveal({
   return (
     <div
       ref={containerRef}
-      className={['relative h-full w-full overflow-hidden bg-[#0a0e17]', className].filter(Boolean).join(' ')}
-      style={style}
+      className={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
+      style={{ backgroundColor: paperColor, ...style }}
     >
       <img
         src={src}
@@ -1030,7 +672,7 @@ export default function HalftoneReveal({
         loading="eager"
         decoding="async"
         className={`block h-full w-full ${objectFitClass} transition-opacity duration-300 ${
-          !isReducedMotion && webglReady ? 'opacity-0' : 'opacity-100'
+          !isReducedMotion && canvasReady ? 'opacity-0' : 'opacity-100'
         }`}
       />
       {!isReducedMotion && (
@@ -1038,7 +680,7 @@ export default function HalftoneReveal({
           ref={canvasRef}
           aria-hidden="true"
           className={`absolute inset-0 block h-full w-full transition-opacity duration-300 ${
-            webglReady ? 'opacity-100' : 'opacity-0'
+            canvasReady ? 'opacity-100' : 'opacity-0'
           }`}
         />
       )}

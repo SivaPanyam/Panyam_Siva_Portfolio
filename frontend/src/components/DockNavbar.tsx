@@ -59,13 +59,13 @@ const DockNavbar: React.FC = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-900/90 bg-zinc-950/85 backdrop-blur-xl font-mono">
+    <header className="fixed top-0 inset-x-0 z-40 w-full border-b border-zinc-900/90 bg-zinc-950/85 backdrop-blur-xl font-mono">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
         <a
           href="#home"
           className="inline-flex items-center min-h-[44px] px-2 text-sm font-bold tracking-tight text-white hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md shrink-0"
         >
-          Siva Panyam
+          Panyam Siva
         </a>
 
         <div className="flex flex-wrap items-center gap-1 sm:gap-2">

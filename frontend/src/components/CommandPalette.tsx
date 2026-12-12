@@ -88,7 +88,7 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
     {
       id: 'nav-community',
       title: 'Navigate: Community & Hackathons',
-      subtitle: 'AI House Agentbassador role and hackathon prototypes.',
+      subtitle: 'Hackathon prototypes and applied engineering projects.',
       category: 'Navigation',
       action: () => scrollToSection('community')
     },

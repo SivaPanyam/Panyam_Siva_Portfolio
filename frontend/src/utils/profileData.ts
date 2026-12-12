@@ -269,20 +269,6 @@ export const educationList: EducationItem[] = [
 
 export const communityAndHackathons: CommunityItem[] = [
   {
-    id: 'agentbassador-ai-house',
-    title: 'Agentbassador – Bengaluru Chapter',
-    organization: 'AI House',
-    location: 'Bengaluru, India',
-    period: '2026 – Present',
-    type: 'Community Role',
-    themeColor: 'emerald',
-    highlights: [
-      'Facilitate technical discovery sessions and agentic AI architecture walkthroughs for developers in Bengaluru.',
-      'Synthesize builder feedback on multi-agent workflows, tool-calling failure modes, and local developer ergonomics.'
-    ],
-    stack: ['Agentic AI', 'Technical Discovery', 'Multi-Agent Walkthroughs', 'Builder Feedback']
-  },
-  {
     id: 'hackathon-multi-agent',
     title: 'Agentic Systems & Hackathon Prototypes',
     organization: 'Hackathons & Applied Prototyping',

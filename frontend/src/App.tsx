@@ -28,9 +28,10 @@ import DesignLabSection from './components/DesignLabSection';
 import Aurora from './components/backgrounds/Aurora';
 import Squares from './components/backgrounds/Squares';
 import HalftoneReveal from './components/animations/HalftoneReveal';
+import SplitFlapText from './components/animations/SplitFlapText';
 
 const AURORA_COLOR_STOPS: Record<GlobalAccentTheme, [string, string, string]> = {
-  default: ['#064e3b', '#22c55e', '#10b981'],
+  default: ['#18181b', '#52525b', '#d4d4d8'],
   cyan: ['#083344', '#06b6d4', '#22d3ee'],
   matrix: ['#052e16', '#39ff14', '#22c55e'],
   amber: ['#451a03', '#f59e0b', '#fbbf24'],
@@ -106,9 +107,9 @@ function App() {
           <Squares
             direction="diagonal"
             speed={isMobile ? 0 : 0.18}
-            borderColor="rgba(34, 197, 94, 0.08)"
+            borderColor="rgba(244, 241, 234, 0.07)"
             squareSize={isMobile ? 56 : 48}
-            hoverFillColor="rgba(34, 197, 94, 0.14)"
+            hoverFillColor="rgba(244, 241, 234, 0.12)"
           />
         </div>
 
@@ -156,11 +157,11 @@ function App() {
                 <SystemTelemetryInspector />
               </div>
 
-              <main className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+              <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-16 relative z-10">
                 {/* 1. HERO SECTION */}
                 <section
                   id="home"
-                  className="min-h-[82vh] py-16 md:py-24 flex items-center relative"
+                  className="min-h-[76vh] py-10 md:py-16 flex items-center relative scroll-mt-24"
                 >
                   <div className="w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_320px] gap-10 md:gap-12 items-center">
                     <motion.div
@@ -171,14 +172,32 @@ function App() {
                     >
                       <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">
                         <span
-                          className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e] mr-2 align-middle"
+                          className="inline-block w-1.5 h-1.5 rounded-full bg-[#f4f1ea] mr-2 align-middle"
                           aria-hidden="true"
                         />
                         Bengaluru, India • Software Trainee Engineer @ XCEL Corp
                       </p>
 
                       <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
-                        Siva Panyam
+                        <SplitFlapText
+                          text="PANYAM SIVA"
+                          aria-label="Panyam Siva"
+                          padTo={11}
+                          tileColor="#0c0c10"
+                          textColor="#f4f1ea"
+                          accentColor="#f4f1ea"
+                          fontSize="clamp(1.5rem, 6.1vw, 3.25rem)"
+                          gap="clamp(3px, 0.7vw, 6px)"
+                          tileRadius={8}
+                          flipDuration={0.11}
+                          stagger={0.055}
+                          flipsPerChar={8}
+                          loop={false}
+                          intro
+                          replayOnClick
+                          replayOnHover
+                          className="mb-1"
+                        />
                         <span className="block text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-300 mt-2">
                           AI &amp; Software Engineering
                         </span>
@@ -221,7 +240,7 @@ function App() {
                           onClick={toggleTerminal}
                           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
-                          <TermIcon className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                          <TermIcon className="w-4 h-4 text-zinc-300" aria-hidden="true" />
                           <span>Open interactive shell (`)</span>
                         </button>
                       </div>
@@ -233,17 +252,26 @@ function App() {
                       transition={transitions.easeSnappy}
                       className="min-w-0 flex justify-center md:justify-end"
                     >
-                      <div className="relative aspect-square w-64 sm:w-72 lg:w-80 max-w-full mx-auto rounded-2xl border border-emerald-500/30 bg-[#0a0e17] shadow-[0_0_40px_-10px_rgba(34,197,94,0.35)] overflow-hidden">
+                      <div className="relative aspect-square w-64 sm:w-72 lg:w-80 max-w-full mx-auto rounded-2xl border border-zinc-700/70 bg-[#120f17] shadow-[0_0_40px_-12px_rgba(244,241,234,0.18)] overflow-hidden">
                         <HalftoneReveal
                           src="/siva-portrait.jpg"
-                          alt="Portrait of Siva Panyam"
-                          mode="duotone"
-                          inkColor="#05060a"
-                          accentColor="#22c55e"
-                          paperColor="#0a0e17"
+                          alt="Portrait of Panyam Siva"
+                          fit="cover"
+                          mode="mono"
+                          shape="dot"
+                          inkColor="#f4f1ea"
+                          paperColor="#120f17"
+                          cellSize={6}
+                          angle={45}
+                          dotScale={1}
+                          contrast={1.1}
                           revealRadius={160}
-                          wander
-                          intro
+                          softness={0.6}
+                          linger={1.2}
+                          wander={false}
+                          clickBurst={true}
+                          intro={true}
+                          reducedMotion={false}
                         />
                       </div>
                     </motion.div>
@@ -251,7 +279,7 @@ function App() {
                 </section>
 
                 {/* 2. PROJECTS SECTION */}
-                <section id="projects" className="py-20 border-t border-zinc-900 select-text">
+                <section id="projects" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -294,7 +322,7 @@ function App() {
                 </section>
 
                 {/* 3. EXPERIENCE SECTION */}
-                <section id="experience" className="py-20 border-t border-zinc-900 select-text">
+                <section id="experience" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -309,7 +337,7 @@ function App() {
                 </section>
 
                 {/* 4. EDUCATION SECTION */}
-                <section id="education" className="py-20 border-t border-zinc-900 select-text">
+                <section id="education" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -324,7 +352,7 @@ function App() {
                 </section>
 
                 {/* 5. COMMUNITY & HACKATHONS SECTION */}
-                <section id="community" className="py-20 border-t border-zinc-900 select-text">
+                <section id="community" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -339,7 +367,7 @@ function App() {
                 </section>
 
                 {/* 6. SKILLS SECTION */}
-                <section id="skills" className="py-20 border-t border-zinc-900 select-text">
+                <section id="skills" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -354,7 +382,7 @@ function App() {
                 </section>
 
                 {/* 7. CERTIFICATIONS SECTION */}
-                <section id="certifications" className="py-20 border-t border-zinc-900 select-text">
+                <section id="certifications" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -371,7 +399,7 @@ function App() {
                 {/* 8. CONTACT SECTION */}
                 <section
                   id="contact"
-                  className="py-20 border-t border-zinc-900 flex flex-col justify-center items-center select-text text-center"
+                  className="py-20 border-t border-zinc-900 flex flex-col justify-center items-center select-text text-center scroll-mt-24"
                 >
                   <ScrollReveal delay={0.05}>
                     <div className="mb-8">
@@ -430,7 +458,7 @@ function App() {
                 </section>
 
                 {/* 9. OPTIONAL COLLAPSIBLE DESIGN LAB */}
-                <section id="design-lab" className="py-16 border-t border-zinc-900 select-text pb-28">
+                <section id="design-lab" className="py-16 border-t border-zinc-900 select-text pb-28 scroll-mt-24">
                   <DesignLabSection />
                 </section>
               </main>

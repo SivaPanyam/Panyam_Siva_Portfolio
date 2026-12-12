@@ -13,7 +13,7 @@ describe('Portfolio App', () => {
     render(<App />);
 
     const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1).toHaveTextContent('Siva Panyam');
+    expect(h1).toHaveTextContent('Panyam Siva');
     expect(h1).toHaveTextContent('AI & Software Engineering');
 
     expect(
@@ -116,8 +116,8 @@ describe('Portfolio App', () => {
 
     // Community & Hackathons
     const communitySection = document.getElementById('community')!;
-    expect(within(communitySection).getByText(/Agentbassador – Bengaluru Chapter/i)).toBeInTheDocument();
-    expect(within(communitySection).getByText(/AI House/i)).toBeInTheDocument();
+    expect(within(communitySection).getByText(/Agentic Systems & Hackathon Prototypes/i)).toBeInTheDocument();
+    expect(within(communitySection).queryByText(/Agentbassador/i)).not.toBeInTheDocument();
 
     // Skills: no percentage depth bars
     const skillsSection = document.getElementById('skills')!;
