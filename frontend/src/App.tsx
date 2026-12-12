@@ -1,6 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { useUIStore, type GlobalAccentTheme } from './store/uiStore';
+import { useUIStore } from './store/uiStore';
 import { transitions } from './utils/motion';
 import BootSequence from './components/BootSequence';
 import DockNavbar from './components/DockNavbar';
@@ -25,19 +25,10 @@ import EducationSection from './components/EducationSection';
 import CommunitySection from './components/CommunitySection';
 import CertificationsShowcase from './components/CertificationsShowcase';
 import DesignLabSection from './components/DesignLabSection';
-import Aurora from './components/backgrounds/Aurora';
-import Squares from './components/backgrounds/Squares';
+import Silk from './components/backgrounds/Silk';
 import HalftoneReveal from './components/animations/HalftoneReveal';
 import SplitFlapText from './components/animations/SplitFlapText';
-
-const AURORA_COLOR_STOPS: Record<GlobalAccentTheme, [string, string, string]> = {
-  default: ['#18181b', '#52525b', '#d4d4d8'],
-  cyan: ['#083344', '#06b6d4', '#22d3ee'],
-  matrix: ['#052e16', '#39ff14', '#22c55e'],
-  amber: ['#451a03', '#f59e0b', '#fbbf24'],
-  violet: ['#2e1065', '#8b5cf6', '#c084fc'],
-  rose: ['#4c0519', '#f43f5e', '#fb7185'],
-};
+import TextType from './components/animations/TextType';
 
 // Dynamically split chunks to reduce FCP payload
 const HeroScene = lazy(() => import('./components/HeroScene'));
@@ -103,28 +94,19 @@ function App() {
           isDevModeActive ? 'dev-mode-active' : ''
         }`}
       >
-        <div className="fixed inset-0 z-0 pointer-events-none [mask-image:radial-gradient(ellipse_85%_75%_at_50%_30%,#000_25%,transparent_100%)]">
-          <Squares
-            direction="diagonal"
-            speed={isMobile ? 0 : 0.18}
-            borderColor="rgba(244, 241, 234, 0.07)"
-            squareSize={isMobile ? 56 : 48}
-            hoverFillColor="rgba(244, 241, 234, 0.12)"
-          />
-        </div>
-
-        <div
-          className="fixed inset-x-0 top-0 h-[72vh] max-h-[680px] z-0 pointer-events-none overflow-hidden opacity-45"
-          style={{
-            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 100%)'
-          }}
-        >
-          <Aurora
-            colorStops={AURORA_COLOR_STOPS[activeTheme] || AURORA_COLOR_STOPS.default}
-            amplitude={0.85}
-            blend={0.55}
-            speed={isMobile ? 0.25 : 0.45}
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <Silk
+            speed={isMobile ? 2.2 : 3.2}
+            scale={1.15}
+            color="#27272a"
+            sheenColor="#f4f1ea"
+            noiseIntensity={1.0}
+            rotation={-0.35}
+            sheen={0.55}
+            depth={0.6}
+            glow={0.25}
+            mouseInteraction={!isMobile}
+            interactionStrength={0.65}
           />
         </div>
 
@@ -132,7 +114,7 @@ function App() {
           <HeroScene />
         </Suspense>
 
-        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_75%_65%_at_50%_18%,rgba(5,6,10,0.22),rgba(5,6,10,0.88)_78%,#05060a_100%)]" />
+        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_70%_at_50%_20%,rgba(5,6,10,0.12),rgba(5,6,10,0.82)_78%,#05060a_100%)]" />
         {isDevModeActive && (
           <div className="fixed inset-0 z-30 pointer-events-none scanlines-overlay opacity-15" />
         )}
@@ -198,9 +180,18 @@ function App() {
                           replayOnHover
                           className="mb-1"
                         />
-                        <span className="block text-2xl sm:text-3xl md:text-4xl font-bold text-zinc-300 mt-2">
-                          AI &amp; Software Engineering
-                        </span>
+                        <TextType
+                          texts={[
+                            'AI & Software Engineering',
+                            'Software Trainee Engineer @ XCEL Corp',
+                            'Python APIs & LLM Agent Workflows',
+                            'Full-Stack React & FastAPI Developer',
+                          ]}
+                          typingSpeed={55}
+                          deletingSpeed={30}
+                          pauseDuration={2200}
+                          className="block text-xl sm:text-2xl md:text-3xl font-bold text-[#e4e4e7] mt-3 min-h-[1.5em]"
+                        />
                       </h1>
 
                       <p className="max-w-2xl text-zinc-200 text-sm sm:text-base md:text-lg leading-relaxed font-sans select-text">
