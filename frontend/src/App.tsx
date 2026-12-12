@@ -32,7 +32,6 @@ import SplitFlapText from './components/animations/SplitFlapText';
 import TextType from './components/animations/TextType';
 
 // Dynamically split chunks to reduce FCP payload
-const HeroScene = lazy(() => import('./components/HeroScene'));
 const Terminal = lazy(() => import('./components/Terminal'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
@@ -110,10 +109,6 @@ function App() {
             interactionStrength={0.65}
           />
         </div>
-
-        <Suspense fallback={null}>
-          <HeroScene />
-        </Suspense>
 
         <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_70%_at_50%_20%,rgba(5,6,10,0.12),rgba(5,6,10,0.82)_78%,#05060a_100%)]" />
         {isDevModeActive && (
