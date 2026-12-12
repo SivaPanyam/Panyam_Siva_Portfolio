@@ -98,19 +98,19 @@ function App() {
           <Silk
             speed={isMobile ? 2.2 : 3.2}
             scale={1.15}
-            color="#27272a"
-            sheenColor="#f4f1ea"
-            noiseIntensity={1.0}
+            color="#1d4ed8"
+            sheenColor="#38bdf8"
+            noiseIntensity={0.85}
             rotation={-0.35}
-            sheen={0.55}
-            depth={0.6}
-            glow={0.25}
+            sheen={0.72}
+            depth={0.75}
+            glow={0.42}
             mouseInteraction={!isMobile}
             interactionStrength={0.65}
           />
         </div>
 
-        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_70%_at_50%_20%,rgba(5,6,10,0.12),rgba(5,6,10,0.82)_78%,#05060a_100%)]" />
+        <div className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_85%_75%_at_50%_20%,rgba(5,6,10,0.08),rgba(5,6,10,0.72)_80%,rgba(5,6,10,0.96)_100%)]" />
         {isDevModeActive && (
           <div className="fixed inset-0 z-30 pointer-events-none scanlines-overlay opacity-15" />
         )}
@@ -161,7 +161,7 @@ function App() {
                           text="PANYAM SIVA"
                           aria-label="Panyam Siva"
                           padTo={11}
-                          tileColor="#0c0c10"
+                          tileColor="rgba(18, 15, 23, 0.28)"
                           textColor="#f4f1ea"
                           accentColor="#f4f1ea"
                           fontSize="clamp(1.5rem, 6.1vw, 3.25rem)"
