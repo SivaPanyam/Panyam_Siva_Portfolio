@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Brain, Monitor, Server, Cloud, Database, Wrench, ChevronRight, Sparkles } from 'lucide-react';
 import { skillCategories } from '../utils/profileData';
 import { transitions } from '../utils/motion';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 const iconMap = {
   Brain,
@@ -125,8 +126,15 @@ export default function SkillsSection() {
                 key={cat.id}
                 whileHover={{ y: -3 }}
                 transition={transitions.springHover}
-                className={`p-6 border border-zinc-800 bg-zinc-950/75 rounded-2xl relative group flex flex-col justify-between h-full overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
+                className={`border border-zinc-800 rounded-2xl relative group h-full overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
               >
+                <PortfolioGlassCard
+                  refraction={false}
+                  borderRadius={16}
+                  height="100%"
+                  className="h-full"
+                  contentClassName="p-6 flex flex-col justify-between h-full"
+                >
                 <div>
                   <div className="flex justify-between items-start gap-2 mb-5">
                     <div className="p-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl">
@@ -156,6 +164,7 @@ export default function SkillsSection() {
                     ))}
                   </div>
                 </div>
+                </PortfolioGlassCard>
               </motion.div>
             );
           })}

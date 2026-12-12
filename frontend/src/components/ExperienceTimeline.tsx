@@ -2,6 +2,7 @@
 import { motion } from 'framer-motion';
 import { Briefcase, GraduationCap, ChevronRight, Zap } from 'lucide-react';
 import { experienceTimeline } from '../utils/profileData';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 const iconMap = {
   professional: Briefcase,
@@ -97,7 +98,13 @@ export default function ExperienceTimeline() {
                 transition={{ type: 'spring', stiffness: 260, damping: 28, delay: idx * 0.1 }}
                 className={`w-full sm:w-[46%] pl-10 sm:pl-0 ${isEven ? 'sm:order-2' : 'sm:order-1'}`}
               >
-                <article className={`p-6 border rounded-2xl relative flex flex-col justify-between overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}>
+                <PortfolioGlassCard
+                  as="article"
+                  refraction={false}
+                  borderRadius={16}
+                  className={`border transition-all duration-300 ${style.border} ${style.glow}`}
+                  contentClassName="p-6 flex flex-col justify-between"
+                >
                   <div className="flex items-center gap-3.5 mb-4 border-b border-zinc-900 pb-3">
                     <div className="p-2.5 bg-zinc-950 border border-zinc-800 rounded-xl">
                       <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
@@ -145,7 +152,7 @@ export default function ExperienceTimeline() {
                       </span>
                     ))}
                   </div>
-                </article>
+                </PortfolioGlassCard>
               </motion.div>
             </div>
           );

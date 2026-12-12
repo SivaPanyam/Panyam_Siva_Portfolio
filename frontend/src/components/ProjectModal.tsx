@@ -21,6 +21,7 @@ import type { ProjectData } from '../utils/projectData';
 import ArchitectureVisualizer from './ArchitectureVisualizer';
 import ApiFlowSimulator from './ApiFlowSimulator';
 import ProjectLabSandbox from './ProjectLabSandbox';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 interface ModalProps {
   project: ProjectData;
@@ -209,10 +210,18 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
         initial="hidden"
         animate="visible"
         exit="exit"
-        className={`bg-zinc-950/95 shadow-2xl relative z-10 flex flex-col overflow-hidden glass-panel-heavy outline-none ${
-          isMobile ? 'w-full h-full rounded-none border-none' : 'w-full max-w-5xl h-[88vh] border border-zinc-800 rounded-2xl'
+        className={`shadow-2xl relative z-10 flex flex-col overflow-hidden outline-none ${
+          isMobile ? 'w-full h-full rounded-none border-none' : 'w-full max-w-5xl h-[88vh] border border-zinc-800 rounded-[20px]'
         }`}
       >
+        <PortfolioGlassCard
+          refraction={!isMobile}
+          borderRadius={isMobile ? 0 : 20}
+          variant="heavy"
+          height="100%"
+          className="flex-1 min-h-0 h-full"
+          contentClassName="flex flex-col h-full min-h-0"
+        >
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-28 opacity-10 blur-3xl rounded-full pointer-events-none"
           style={{ backgroundColor: style.accentHex }}
@@ -635,6 +644,7 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
             )}
           </AnimatePresence>
         </div>
+        </PortfolioGlassCard>
       </motion.div>
     </div>
   );

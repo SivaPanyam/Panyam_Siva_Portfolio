@@ -16,6 +16,7 @@ import {
 import { portfolioProjects } from './utils/projectData';
 import type { ProjectData } from './utils/projectData';
 import ProjectCard from './components/ProjectCard';
+import PortfolioGlassCard from './components/PortfolioGlassCard';
 import MatrixRain from './components/MatrixRain';
 import DevOverlayWidgets from './components/DevOverlayWidgets';
 import ScrollReveal from './components/ScrollReveal';
@@ -243,7 +244,12 @@ function App() {
                       transition={transitions.easeSnappy}
                       className="min-w-0 flex justify-center md:justify-end"
                     >
-                      <div className="relative aspect-square w-64 sm:w-72 lg:w-80 max-w-full mx-auto rounded-2xl border border-zinc-700/70 bg-[#120f17] shadow-[0_0_40px_-12px_rgba(244,241,234,0.18)] overflow-hidden">
+                      <PortfolioGlassCard
+                        refraction={true}
+                        borderRadius={20}
+                        className="w-64 sm:w-72 lg:w-80 max-w-full mx-auto border border-zinc-700/70 shadow-[0_0_40px_-12px_rgba(244,241,234,0.18)]"
+                        contentClassName="p-1.5"
+                      >
                         <HalftoneReveal
                           src="/siva-portrait.jpg"
                           alt="Portrait of Panyam Siva"
@@ -263,8 +269,9 @@ function App() {
                           clickBurst={true}
                           intro={true}
                           reducedMotion={false}
+                          className="aspect-square rounded-[14px]"
                         />
-                      </div>
+                      </PortfolioGlassCard>
                     </motion.div>
                   </div>
                 </section>
@@ -286,6 +293,7 @@ function App() {
                         <ProjectCard
                           key={project.id}
                           project={project}
+                          refraction={true}
                           onClick={() => setSelectedProject(project)}
                         />
                       ))}
@@ -305,6 +313,7 @@ function App() {
                         <ProjectCard
                           key={project.id}
                           project={project}
+                          refraction={false}
                           onClick={() => setSelectedProject(project)}
                         />
                       ))}

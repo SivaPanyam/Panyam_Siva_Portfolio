@@ -19,9 +19,11 @@ import {
 } from 'lucide-react';
 import type { ProjectData } from '../utils/projectData';
 import { transitions } from '../utils/motion';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 interface CardProps {
   project: ProjectData;
+  refraction?: boolean;
   onClick: () => void;
 }
 
@@ -169,7 +171,11 @@ function GitDagPreview() {
   );
 }
 
-export default function ProjectCard({ project, onClick }: CardProps) {
+export default function ProjectCard({
+  project,
+  refraction = project.category === 'featured',
+  onClick
+}: CardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -214,16 +220,18 @@ export default function ProjectCard({ project, onClick }: CardProps) {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={shouldReduceMotion ? undefined : { rotateX, rotateY }}
-        className={`w-full group h-full relative rounded-2xl glass-panel border border-zinc-800/90 p-6 flex flex-col justify-between preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
+        className={`w-full group h-full relative ${
+          refraction ? 'rounded-[20px]' : 'rounded-2xl'
+        } border border-zinc-800/90 preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
       >
-        {!shouldReduceMotion && (
-          <motion.div
-            className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-            style={{ background: spotlightBackground }}
-          />
-        )}
-
-        <div className="preserve-3d flex flex-col justify-between h-full relative z-20">
+        <PortfolioGlassCard
+          refraction={refraction}
+          borderRadius={refraction ? 20 : 16}
+          height="100%"
+          className="h-full"
+          contentClassName="p-6 flex flex-col justify-between h-full"
+        >
+          <div className="preserve-3d flex flex-col justify-between h-full relative z-20">
           {/* Header */}
           <div className="flex justify-between items-start gap-3 mb-4">
             <div className={`p-2.5 bg-zinc-950 border rounded-xl relative ${style.iconRing}`}>
@@ -311,7 +319,14 @@ export default function ProjectCard({ project, onClick }: CardProps) {
               </a>
             )}
           </div>
-        </div>
+          </div>
+        </PortfolioGlassCard>
+        {!shouldReduceMotion && (
+          <motion.div
+            className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+            style={{ background: spotlightBackground }}
+          />
+        )}
       </motion.article>
     </div>
   );

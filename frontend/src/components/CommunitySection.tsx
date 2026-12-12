@@ -1,6 +1,7 @@
 // frontend/src/components/CommunitySection.tsx
 import { Users, Cpu, ChevronRight } from 'lucide-react';
 import { communityAndHackathons } from '../utils/profileData';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 const themeStyles: Record<string, { border: string; badge: string; text: string }> = {
   emerald: {
@@ -23,9 +24,14 @@ export default function CommunitySection() {
         const Icon = item.type === 'Community Role' ? Users : Cpu;
 
         return (
-          <article
+          <PortfolioGlassCard
             key={item.id}
-            className={`p-6 border border-zinc-800 bg-zinc-950/75 rounded-2xl flex flex-col justify-between transition-colors ${style.border}`}
+            as="article"
+            refraction={false}
+            borderRadius={16}
+            height="100%"
+            className={`border border-zinc-800 transition-colors ${style.border}`}
+            contentClassName="p-6 flex flex-col justify-between h-full"
           >
             <div>
               <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-zinc-900">
@@ -65,7 +71,7 @@ export default function CommunitySection() {
                 </span>
               ))}
             </div>
-          </article>
+          </PortfolioGlassCard>
         );
       })}
     </div>

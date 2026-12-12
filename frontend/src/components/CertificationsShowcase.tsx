@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Award, Clock, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { certificationsList } from '../utils/profileData';
 import { transitions, variants } from '../utils/motion';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 const themeStyles: Record<
   string,
@@ -64,8 +65,15 @@ export default function CertificationsShowcase() {
             variants={variants.slideUpFade}
             whileHover={{ y: -3 }}
             transition={transitions.springHover}
-            className={`p-6 border rounded-2xl relative flex flex-col justify-between overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
+            className={`border rounded-2xl relative h-full overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
           >
+            <PortfolioGlassCard
+              refraction={false}
+              borderRadius={16}
+              height="100%"
+              className="h-full"
+              contentClassName="p-6 flex flex-col justify-between h-full"
+            >
             <div>
               {/* Header */}
               <div className="flex justify-between items-start gap-3 mb-3 border-b border-zinc-900 pb-3">
@@ -150,6 +158,7 @@ export default function CertificationsShowcase() {
                 </a>
               </div>
             )}
+            </PortfolioGlassCard>
           </motion.article>
         );
       })}

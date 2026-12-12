@@ -1,14 +1,19 @@
 // frontend/src/components/EducationSection.tsx
 import { GraduationCap, MapPin, Calendar } from 'lucide-react';
 import { educationList } from '../utils/profileData';
+import PortfolioGlassCard from './PortfolioGlassCard';
 
 export default function EducationSection() {
   return (
     <div className="space-y-6">
       {educationList.map((edu) => (
-        <article
+        <PortfolioGlassCard
           key={edu.id}
-          className="p-6 md:p-8 border border-zinc-800 bg-zinc-950/75 rounded-2xl glass-panel flex flex-col md:flex-row justify-between gap-6"
+          as="article"
+          refraction={false}
+          borderRadius={16}
+          className="border border-zinc-800"
+          contentClassName="p-6 md:p-8 flex flex-col md:flex-row justify-between gap-6"
         >
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -48,7 +53,7 @@ export default function EducationSection() {
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">Academic Standing</span>
             <span className="text-2xl font-black font-mono text-cyan-300 mt-1">{edu.score}</span>
           </div>
-        </article>
+        </PortfolioGlassCard>
       ))}
     </div>
   );
