@@ -58,9 +58,9 @@ const themeStyles: Record<
     border: 'hover:border-amber-500/50',
     glow: 'glow-amber',
     badge: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
-    iconRing: 'border-amber-500/30',
-    resultBox: 'border-amber-500/25 bg-amber-950/20 text-amber-200',
-    pillBg: 'bg-amber-950/25 border-amber-900/40',
+    iconRing: 'border-white/15',
+    resultBox: 'border-amber-400/25 bg-amber-500/[0.08] text-amber-100',
+    pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-amber-300',
     text: 'text-amber-400',
     accent: '#f59e0b'
@@ -69,9 +69,9 @@ const themeStyles: Record<
     border: 'hover:border-emerald-500/50',
     glow: 'glow-emerald',
     badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
-    iconRing: 'border-emerald-500/30',
-    resultBox: 'border-emerald-500/25 bg-emerald-950/20 text-emerald-200',
-    pillBg: 'bg-emerald-950/25 border-emerald-900/40',
+    iconRing: 'border-white/15',
+    resultBox: 'border-emerald-400/25 bg-emerald-500/[0.08] text-emerald-100',
+    pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-emerald-300',
     text: 'text-emerald-400',
     accent: '#10b981'
@@ -80,9 +80,9 @@ const themeStyles: Record<
     border: 'hover:border-cyan-500/50',
     glow: 'glow-cyan',
     badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
-    iconRing: 'border-cyan-500/30',
-    resultBox: 'border-cyan-500/25 bg-cyan-950/20 text-cyan-200',
-    pillBg: 'bg-cyan-950/25 border-cyan-900/40',
+    iconRing: 'border-white/15',
+    resultBox: 'border-cyan-400/25 bg-cyan-500/[0.08] text-cyan-100',
+    pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-cyan-300',
     text: 'text-cyan-400',
     accent: '#06b6d4'
@@ -91,9 +91,9 @@ const themeStyles: Record<
     border: 'hover:border-violet-500/50',
     glow: 'glow-violet',
     badge: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
-    iconRing: 'border-violet-500/30',
-    resultBox: 'border-violet-500/25 bg-violet-950/20 text-violet-200',
-    pillBg: 'bg-violet-950/25 border-violet-900/40',
+    iconRing: 'border-white/15',
+    resultBox: 'border-violet-400/25 bg-violet-500/[0.08] text-violet-100',
+    pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-violet-300',
     text: 'text-violet-400',
     accent: '#8b5cf6'
@@ -102,9 +102,9 @@ const themeStyles: Record<
     border: 'hover:border-rose-500/50',
     glow: 'glow-rose',
     badge: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
-    iconRing: 'border-rose-500/30',
-    resultBox: 'border-rose-500/25 bg-rose-950/20 text-rose-200',
-    pillBg: 'bg-rose-950/25 border-rose-900/40',
+    iconRing: 'border-white/15',
+    resultBox: 'border-rose-400/25 bg-rose-500/[0.08] text-rose-100',
+    pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-rose-300',
     text: 'text-rose-400',
     accent: '#f43f5e'
@@ -114,7 +114,7 @@ const themeStyles: Record<
 function CaptionComparisonPreview() {
   return (
     <div
-      className="mb-4 p-3 rounded-xl border border-violet-500/20 bg-zinc-950/80 font-mono text-xs min-w-0 overflow-hidden"
+      className="mb-4 p-3 rounded-xl border border-violet-400/25 bg-white/[0.06] font-mono text-xs min-w-0 overflow-hidden"
       aria-label="Flickr8k BLEU-4 comparison preview"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-300 mb-2">
@@ -145,7 +145,7 @@ function CaptionComparisonPreview() {
 function GitDagPreview() {
   return (
     <div
-      className="mb-4 p-3 rounded-xl border border-rose-500/20 bg-zinc-950/80 font-mono text-xs min-w-0 overflow-hidden"
+      className="mb-4 p-3 rounded-xl border border-rose-400/25 bg-white/[0.06] font-mono text-xs min-w-0 overflow-hidden"
       aria-label="In-browser commit DAG visualizer preview"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-300 mb-2">
@@ -250,7 +250,7 @@ export default function ProjectCard({
         style={disableTilt ? undefined : { rotateX, rotateY }}
         className={`w-full group h-full relative min-w-0 ${
           refraction ? 'rounded-[20px]' : 'rounded-2xl'
-        } border border-zinc-800/90 preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
+        } border border-white/15 hover:border-white/25 preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
       >
         <PortfolioGlassCard
           refraction={refraction}
@@ -262,13 +262,13 @@ export default function ProjectCard({
           <div className="preserve-3d flex flex-col justify-between h-full relative z-20 min-w-0">
           {/* Header */}
           <div className="flex justify-between items-start gap-3 mb-4 min-w-0">
-            <div className={`p-2.5 bg-zinc-950 border rounded-xl relative shrink-0 ${style.iconRing}`}>
+            <div className={`p-2.5 bg-white/[0.08] border rounded-xl relative shrink-0 ${style.iconRing}`}>
               <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
               {project.runtimeNote && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-300 break-words">
+                <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/15 bg-white/[0.08] text-zinc-100 break-words">
                   {project.runtimeNote}
                 </span>
               )}
@@ -283,7 +283,7 @@ export default function ProjectCard({
             <h3 className="text-xl font-black text-white tracking-tight mb-1.5 break-words">
               {project.title}
             </h3>
-            <p className="text-zinc-300 font-sans text-xs md:text-sm leading-relaxed mb-4 break-words">
+            <p className="text-zinc-200 font-sans text-xs md:text-sm leading-relaxed mb-4 break-words">
               {project.summary}
             </p>
 
@@ -313,7 +313,7 @@ export default function ProjectCard({
           </div>
 
           {/* Focusable Footer Actions */}
-          <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-zinc-900 mt-auto">
+          <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-white/10 mt-auto">
             <button
               type="button"
               onClick={onClick}
@@ -328,7 +328,7 @@ export default function ProjectCard({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-100 hover:text-white hover:bg-white/[0.14] hover:border-white/30 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GitHub</span>
@@ -340,7 +340,7 @@ export default function ProjectCard({
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-100 hover:text-white hover:bg-white/[0.14] hover:border-white/30 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Live demo</span>

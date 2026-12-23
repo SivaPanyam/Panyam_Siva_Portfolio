@@ -28,17 +28,15 @@ export interface GlassSurfaceProps {
   style?: CSSProperties;
 }
 
-const SVG_SHADOW = [
-  'inset 0 1px 0 0 rgba(255, 255, 255, 0.16)',
-  'inset 0 0 2px 1px rgba(255, 255, 255, 0.06)',
-  '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
+const LIQUID_GLASS_SHADOW = [
+  'inset 0 1px 0 0 rgba(255, 255, 255, 0.26)',
+  'inset 0 -1px 0 0 rgba(255, 255, 255, 0.06)',
+  '0 12px 36px -10px rgba(0, 0, 0, 0.42)'
 ].join(', ');
 
-const FROSTED_SHADOW = [
-  'inset 0 1px 0 0 rgba(255, 255, 255, 0.14)',
-  'inset 0 -1px 0 0 rgba(255, 255, 255, 0.04)',
-  '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
-].join(', ');
+const SVG_SHADOW = LIQUID_GLASS_SHADOW;
+
+const FROSTED_SHADOW = LIQUID_GLASS_SHADOW;
 
 function isMobileOrCoarsePointer(): boolean {
   if (typeof window === 'undefined') return false;
@@ -258,7 +256,7 @@ export function GlassSurface({
     width: typeof width === 'number' ? `${width}px` : width,
     height: typeof height === 'number' ? `${height}px` : height,
     borderRadius: `${borderRadius}px`,
-    backgroundColor: `rgba(5, 6, 10, ${backgroundOpacity})`,
+    background: `linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(12, 18, 34, ${backgroundOpacity}) 100%)`,
     backdropFilter: useSvgRefraction ? svgFilterValue : frostedFilter,
     WebkitBackdropFilter: useSvgRefraction ? svgFilterValue : frostedFilter,
     boxShadow: useSvgRefraction ? SVG_SHADOW : FROSTED_SHADOW,

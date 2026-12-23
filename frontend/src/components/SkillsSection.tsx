@@ -78,7 +78,7 @@ export default function SkillsSection() {
           className={`px-4 py-2 min-h-[44px] rounded-full border transition-all duration-200 cursor-pointer flex items-center gap-1.5 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
             activeCategory === null
               ? 'bg-white text-black border-white'
-              : 'border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-600 bg-zinc-950/60'
+              : 'border-white/15 text-zinc-200 hover:text-white hover:border-white/30 bg-white/[0.08] backdrop-blur-md'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -96,8 +96,8 @@ export default function SkillsSection() {
               onClick={() => setActiveCategory(cat.id)}
               className={`px-3.5 py-2 min-h-[44px] rounded-full border transition-all duration-200 cursor-pointer flex items-center gap-1.5 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 isActive
-                  ? `bg-zinc-900 text-white ${style.border} ${style.glow} border-zinc-500`
-                  : 'border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-600 bg-zinc-950/60'
+                  ? `bg-white/[0.16] text-white ${style.border} ${style.glow} border-white/35 backdrop-blur-md`
+                  : 'border-white/15 text-zinc-200 hover:text-white hover:border-white/30 bg-white/[0.08] backdrop-blur-md'
               }`}
             >
               <span className={`w-2 h-2 rounded-full ${style.dot}`} />
@@ -126,7 +126,7 @@ export default function SkillsSection() {
                 key={cat.id}
                 whileHover={{ y: -3 }}
                 transition={transitions.springHover}
-                className={`border border-zinc-800 rounded-2xl relative group h-full min-w-0 overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
+                className={`border border-white/15 hover:border-white/25 rounded-2xl relative group h-full min-w-0 overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
               >
                 <PortfolioGlassCard
                   refraction={false}
@@ -137,7 +137,7 @@ export default function SkillsSection() {
                 >
                 <div className="min-w-0">
                   <div className="flex flex-wrap justify-between items-start gap-2 mb-5">
-                    <div className="p-2.5 bg-zinc-900/90 border border-zinc-700/80 rounded-xl shrink-0">
+                    <div className="p-2.5 bg-white/[0.08] border border-white/15 text-zinc-100 rounded-xl shrink-0">
                       <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
                     </div>
                     <span className={`text-xs font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border font-semibold ${style.badge}`}>
@@ -151,12 +151,12 @@ export default function SkillsSection() {
 
                   <div className="space-y-4 min-w-0">
                     {cat.skills.map((skill, idx) => (
-                      <div key={idx} className="p-3 rounded-xl border border-zinc-800/80 bg-zinc-900/90 space-y-1.5 min-w-0">
+                      <div key={idx} className="p-3 rounded-xl border border-white/15 bg-white/[0.08] text-zinc-100 space-y-1.5 min-w-0">
                         <div className="font-mono text-xs font-bold text-white break-words">{skill.name}</div>
-                        <p className="font-sans text-xs text-zinc-300 leading-relaxed break-words">{skill.projectContext}</p>
+                        <p className="font-sans text-xs text-zinc-200 leading-relaxed break-words">{skill.projectContext}</p>
                         {skill.testSetup && (
                           <div className="text-xs text-zinc-300 font-mono flex items-start gap-1.5 pt-1 min-w-0">
-                            <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400 mt-0.5" aria-hidden="true" />
+                            <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-300 mt-0.5" aria-hidden="true" />
                             <span className="break-words min-w-0">{skill.testSetup}</span>
                           </div>
                         )}

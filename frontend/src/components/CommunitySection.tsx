@@ -30,13 +30,13 @@ export default function CommunitySection() {
             refraction={false}
             borderRadius={16}
             height="100%"
-            className={`border border-zinc-800 transition-colors ${style.border}`}
+            className={`border border-white/15 hover:border-white/25 transition-colors ${style.border}`}
             contentClassName="p-4 sm:p-6 flex flex-col justify-between h-full min-w-0"
           >
             <div className="min-w-0">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4 pb-3 border-b border-zinc-800/80 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4 pb-3 border-b border-white/10 min-w-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700/80 shrink-0">
+                  <div className="p-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-zinc-100 shrink-0">
                     <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -51,7 +51,7 @@ export default function CommunitySection() {
                 </span>
               </div>
 
-              <ul className="space-y-2.5 text-xs md:text-sm font-sans text-zinc-300 leading-relaxed mb-5 min-w-0">
+              <ul className="space-y-2.5 text-xs md:text-sm font-sans text-zinc-200 leading-relaxed mb-5 min-w-0">
                 {item.highlights.map((h, idx) => (
                   <li key={idx} className="flex items-start gap-2 min-w-0">
                     <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" aria-hidden="true" />
@@ -61,11 +61,11 @@ export default function CommunitySection() {
               </ul>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 pt-3 border-t border-zinc-800/80 mt-auto">
+            <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10 mt-auto">
               {item.stack.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2.5 py-0.5 text-xs font-mono rounded bg-zinc-900/90 border border-zinc-700/80 text-zinc-200"
+                  className="px-2.5 py-0.5 text-xs font-mono rounded bg-white/[0.08] border border-white/15 text-zinc-100"
                 >
                   {tag}
                 </span>
