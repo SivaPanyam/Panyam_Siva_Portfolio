@@ -53,7 +53,7 @@ export default function CertificationsShowcase() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: '-10% 0px' }}
-      className="grid md:grid-cols-2 gap-6"
+      className="grid md:grid-cols-2 gap-4 sm:gap-6"
     >
       {certificationsList.map((cert) => {
         const style = themeStyles[cert.themeColor] || themeStyles.cyan;
@@ -65,30 +65,30 @@ export default function CertificationsShowcase() {
             variants={variants.slideUpFade}
             whileHover={{ y: -3 }}
             transition={transitions.springHover}
-            className={`border rounded-2xl relative h-full overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
+            className={`border rounded-2xl relative h-full min-w-0 overflow-hidden transition-all duration-300 ${style.border} ${style.glow}`}
           >
             <PortfolioGlassCard
               refraction={false}
               borderRadius={16}
               height="100%"
               className="h-full"
-              contentClassName="p-6 flex flex-col justify-between h-full"
+              contentClassName="p-4 sm:p-6 flex flex-col justify-between h-full min-w-0"
             >
-            <div>
+            <div className="min-w-0">
               {/* Header */}
-              <div className="flex justify-between items-start gap-3 mb-3 border-b border-zinc-900 pb-3">
-                <div className="text-left font-mono space-y-1">
+              <div className="flex flex-col min-[420px]:flex-row justify-between items-start gap-3 mb-3 border-b border-zinc-900 pb-3 min-w-0">
+                <div className="text-left font-mono space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300 font-bold uppercase tracking-wide">
                     <Award className={`w-3.5 h-3.5 shrink-0 ${style.text}`} aria-hidden="true" />
                     <span>{cert.issuer}</span>
                     <span className="text-zinc-500">•</span>
                     <span className="text-zinc-400">{cert.date}</span>
                   </div>
-                  <h3 className="font-bold text-white text-sm md:text-base tracking-tight leading-snug">
+                  <h3 className="font-bold text-white text-sm md:text-base tracking-tight leading-snug break-words">
                     {cert.name}
                   </h3>
                   {cert.issuerDetail && (
-                    <p className="text-xs font-sans text-zinc-400">{cert.issuerDetail}</p>
+                    <p className="text-xs font-sans text-zinc-400 break-words">{cert.issuerDetail}</p>
                   )}
                 </div>
 
@@ -110,23 +110,23 @@ export default function CertificationsShowcase() {
 
               {/* Verified Course Metadata (NPTEL Roll No / Course Code / Duration / Score) */}
               {(cert.duration || cert.score || cert.referenceCode) && (
-                <dl className="grid grid-cols-1 gap-1.5 mb-4 p-3 rounded-xl border border-zinc-900 bg-zinc-950/80 text-xs font-mono">
+                <dl className="grid grid-cols-1 gap-1.5 mb-4 p-3 rounded-xl border border-zinc-900 bg-zinc-950/80 text-xs font-mono min-w-0">
                   {cert.duration && (
-                    <div className="flex flex-wrap justify-between gap-2">
+                    <div className="flex flex-wrap justify-between gap-2 min-w-0">
                       <dt className="text-zinc-400">Coursework:</dt>
-                      <dd className="text-zinc-200">{cert.duration}</dd>
+                      <dd className="text-zinc-200 break-words">{cert.duration}</dd>
                     </div>
                   )}
                   {cert.score && (
-                    <div className="flex flex-wrap justify-between gap-2">
+                    <div className="flex flex-wrap justify-between gap-2 min-w-0">
                       <dt className="text-zinc-400">Score:</dt>
-                      <dd className={`font-bold ${style.text}`}>{cert.score}</dd>
+                      <dd className={`font-bold break-words ${style.text}`}>{cert.score}</dd>
                     </div>
                   )}
                   {cert.referenceCode && (
-                    <div className="flex flex-wrap justify-between gap-2">
+                    <div className="flex flex-wrap justify-between gap-2 min-w-0">
                       <dt className="text-zinc-400">{cert.referenceLabel || 'Code'}:</dt>
-                      <dd className="text-white font-bold select-all">{cert.referenceCode}</dd>
+                      <dd className="text-white font-bold select-all break-all sm:break-normal min-w-0">{cert.referenceCode}</dd>
                     </div>
                   )}
                 </dl>
@@ -151,7 +151,7 @@ export default function CertificationsShowcase() {
                   href={cert.credentialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-black text-xs font-mono font-bold rounded-md hover:bg-zinc-200 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 bg-white text-black text-xs font-mono font-bold rounded-md hover:bg-zinc-200 transition-colors"
                 >
                   <span>View Credential</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

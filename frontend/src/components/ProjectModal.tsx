@@ -196,7 +196,7 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
+        className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer touch-none"
       />
 
       <motion.div
@@ -211,7 +211,9 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
         animate="visible"
         exit="exit"
         className={`shadow-2xl relative z-10 flex flex-col overflow-hidden outline-none ${
-          isMobile ? 'w-full h-full rounded-none border-none' : 'w-full max-w-5xl h-[88vh] border border-zinc-800 rounded-[20px]'
+          isMobile
+            ? 'w-full h-[100dvh] max-h-[100dvh] rounded-none border-none'
+            : 'w-full max-w-5xl h-[88vh] border border-zinc-800 rounded-[20px]'
         }`}
       >
         <PortfolioGlassCard
@@ -227,8 +229,14 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
           style={{ backgroundColor: style.accentHex }}
         />
 
-        <header className={`${isMobile ? 'p-4' : 'p-6'} border-b border-zinc-900 relative z-20 flex justify-between items-start gap-4`}>
-          <div className="space-y-1.5">
+        <header
+          className={`${
+            isMobile
+              ? 'px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top,0px))]'
+              : 'p-6'
+          } border-b border-zinc-900 relative z-20 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 sm:gap-4`}
+        >
+          <div className="space-y-1.5 flex-1 min-w-0 break-words pr-14 sm:pr-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className={`text-xs uppercase tracking-wider px-2.5 py-0.5 rounded border font-bold ${style.pillBg} ${style.pillText}`}>
                 {project.status}
@@ -240,25 +248,25 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
               )}
             </div>
 
-            <h2 id="modal-title" className="text-2xl md:text-3xl font-black text-white tracking-tight select-text mt-1">
+            <h2 id="modal-title" className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight select-text mt-1 break-words">
               {project.title}
             </h2>
 
-            <p id="modal-description" className="text-zinc-300 font-sans text-xs md:text-sm max-w-2xl select-text leading-relaxed">
+            <p id="modal-description" className="text-zinc-300 font-sans text-xs md:text-sm max-w-2xl select-text leading-relaxed break-words">
               {project.tagline}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {project.liveDemoUrl && (
               <a
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[40px] px-3 py-2 border border-zinc-700 hover:border-zinc-500 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/60 transition-all flex items-center gap-1.5 font-mono text-xs"
+                className="min-h-[44px] px-3 py-2 border border-zinc-700 hover:border-zinc-500 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/60 transition-all flex items-center gap-1.5 font-mono text-xs"
               >
                 <span>Live demo</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
             )}
             {project.githubUrl && (
@@ -267,18 +275,18 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open GitHub repository"
-                className="min-h-[40px] px-3 py-2 border border-zinc-700 hover:border-zinc-500 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/60 transition-all flex items-center gap-1.5 font-mono text-xs"
+                className="min-h-[44px] min-w-[44px] px-3 py-2 border border-zinc-700 hover:border-zinc-500 rounded-lg text-zinc-200 hover:text-white bg-zinc-900/60 transition-all flex items-center justify-center gap-1.5 font-mono text-xs"
               >
-                <GitBranch className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden sm:inline">GitHub</span>
-                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                <GitBranch className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>GitHub</span>
+                <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
               </a>
             )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="min-h-[40px] min-w-[40px] p-2 border border-zinc-700 hover:border-zinc-400 rounded-lg text-zinc-300 hover:text-white bg-zinc-900/60 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="absolute top-[max(1rem,env(safe-area-inset-top,0px))] right-4 sm:static min-h-[44px] min-w-[44px] p-2 border border-zinc-700 hover:border-zinc-400 rounded-lg text-zinc-300 hover:text-white bg-zinc-900/60 transition-all cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -289,7 +297,9 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
           role="tablist"
           aria-label="Project details and simulation modes"
           onKeyDown={handleTabKeyDown}
-          className={`${isMobile ? 'px-4' : 'px-6'} border-b border-zinc-900 bg-zinc-950/60 flex overflow-x-auto scrollbar-none gap-2 font-mono text-xs uppercase`}
+          className={`${
+            isMobile ? 'px-4' : 'px-6'
+          } min-w-0 w-full touch-pan-x snap-x border-b border-zinc-900 bg-zinc-950/60 flex overflow-x-auto scrollbar-none gap-2 font-mono text-xs uppercase`}
         >
           {TABS.map((tab) => {
             const TabIcon = tab.icon;
@@ -308,11 +318,11 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 aria-controls={`panel-${tab.id}`}
                 id={`tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-3.5 border-b-2 font-bold cursor-pointer whitespace-nowrap transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                className={`shrink-0 snap-start min-h-[44px] px-4 py-3 border-b-2 font-bold cursor-pointer whitespace-nowrap transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   active ? style.tabActive : 'border-transparent text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <TabIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                <TabIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -324,7 +334,7 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
           id={`panel-${activeTab}`}
           aria-labelledby={`tab-${activeTab}`}
           tabIndex={0}
-          className={`flex-1 overflow-y-auto custom-scrollbar min-h-0 select-text outline-none ${isMobile ? 'p-4' : 'p-6'}`}
+          className="flex-1 overflow-y-auto custom-scrollbar min-h-0 min-w-0 overscroll-contain select-text outline-none p-4 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]"
         >
           <AnimatePresence mode="wait">
             {activeTab === 'overview' && (
@@ -333,7 +343,7 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="space-y-6"
+                className="space-y-6 min-w-0 break-words"
               >
                 {/* Concrete Result Highlight */}
                 <div className={`p-5 border rounded-xl ${style.pillBg}`}>
@@ -581,9 +591,9 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid lg:grid-cols-5 gap-6"
+                className="grid lg:grid-cols-5 gap-6 min-w-0 break-words"
               >
-                <div className="lg:col-span-2 space-y-6">
+                <div className="lg:col-span-2 space-y-6 min-w-0">
                   <div className="p-4 border border-zinc-800 bg-zinc-950/60 rounded-xl space-y-4 font-mono text-xs">
                     <span className="text-xs text-zinc-400 uppercase block border-b border-zinc-900 pb-1">Environment Notes</span>
                     <div className="space-y-3">
@@ -615,13 +625,13 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                   </div>
                 </div>
 
-                <div className="lg:col-span-3 flex flex-col bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden min-h-[260px]">
-                  <div className="flex justify-between items-center bg-black/90 px-4 py-2.5 border-b border-zinc-900 font-mono text-xs">
-                    <span className="text-zinc-400">config_example.env</span>
+                <div className="lg:col-span-3 flex flex-col bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden min-h-[260px] min-w-0">
+                  <div className="flex justify-between items-center bg-black/90 px-4 py-2.5 border-b border-zinc-900 font-mono text-xs gap-2">
+                    <span className="text-zinc-400 truncate">config_example.env</span>
                     <button
                       type="button"
                       onClick={copyConfig}
-                      className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] sm:min-h-[32px] px-3 sm:px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                     >
                       {copied ? (
                         <>
@@ -636,7 +646,7 @@ export default function ProjectModal({ project, onClose }: ModalProps) {
                       )}
                     </button>
                   </div>
-                  <div className="flex-1 p-4 overflow-y-auto max-h-[350px] custom-scrollbar bg-black/95 font-mono text-xs leading-relaxed select-text text-cyan-300">
+                  <div className="flex-1 p-4 overflow-x-auto overflow-y-auto max-h-[350px] custom-scrollbar bg-black/95 font-mono text-xs leading-relaxed select-text text-cyan-300 min-w-0">
                     <pre className="whitespace-pre">{project.deployment.rawConfig}</pre>
                   </div>
                 </div>

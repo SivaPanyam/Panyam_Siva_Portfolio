@@ -310,6 +310,8 @@ export default function HalftoneReveal({
     if (!offCtx || !maskCtx || !revealCtx) return;
 
     let alive = true;
+    let visible = true;
+    let readyEmitted = false;
     let rafId = 0;
     let width = 0;
     let height = 0;
@@ -433,6 +435,13 @@ export default function HalftoneReveal({
       }
 
       buildGrid();
+      scheduleFrame();
+    };
+
+    const scheduleFrame = () => {
+      if (!alive || !visible || rafId !== 0) return;
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(renderFrame);
     };
 
     const drawSoftCircle = (
@@ -456,6 +465,7 @@ export default function HalftoneReveal({
     };
 
     const renderFrame = (now: number) => {
+      rafId = 0;
       if (!alive) return;
 
       const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
@@ -463,7 +473,6 @@ export default function HalftoneReveal({
       introElapsed += dt;
 
       if (!imageLoaded || cells.length === 0 || width <= 0 || height <= 0) {
-        rafId = requestAnimationFrame(renderFrame);
         return;
       }
 
@@ -565,8 +574,22 @@ export default function HalftoneReveal({
       ctx.globalAlpha = 1;
       ctx.restore();
 
-      setCanvasReady(true);
-      rafId = requestAnimationFrame(renderFrame);
+      if (!readyEmitted) {
+        readyEmitted = true;
+        setCanvasReady(true);
+      }
+
+      const shouldContinue =
+        visible &&
+        (s.wander ||
+          pointerInside ||
+          trail.length > 0 ||
+          bursts.length > 0 ||
+          (s.intro && introElapsed < 0.65));
+
+      if (shouldContinue) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
     };
 
     const getLocalCoords = (event: PointerEvent) => {
@@ -586,10 +609,12 @@ export default function HalftoneReveal({
       pointerInside = true;
       targetX = coords.x;
       targetY = coords.y;
+      scheduleFrame();
     };
 
     const onLeave = () => {
       pointerInside = false;
+      scheduleFrame();
     };
 
     const onDown = (event: PointerEvent) => {
@@ -609,6 +634,7 @@ export default function HalftoneReveal({
         });
         if (bursts.length > 6) bursts.shift();
       }
+      scheduleFrame();
     };
 
     image.onload = () => {
@@ -616,6 +642,7 @@ export default function HalftoneReveal({
       imageLoaded = true;
       resize();
       buildGrid();
+      scheduleFrame();
     };
     image.src = src;
 
@@ -623,6 +650,7 @@ export default function HalftoneReveal({
       imageLoaded = true;
       resize();
       buildGrid();
+      scheduleFrame();
     }
 
     container.addEventListener('pointermove', onMove, { passive: true });
@@ -639,14 +667,29 @@ export default function HalftoneReveal({
       window.addEventListener('resize', resize);
     }
 
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver((entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) {
+          scheduleFrame();
+        } else if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      });
+      intersectionObserver.observe(container);
+    }
+
     resize();
-    rafId = requestAnimationFrame(renderFrame);
+    scheduleFrame();
 
     return () => {
       alive = false;
-      cancelAnimationFrame(rafId);
+      if (rafId !== 0) cancelAnimationFrame(rafId);
       image.onload = null;
       resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
       if (!resizeObserver) {
         window.removeEventListener('resize', resize);
       }
@@ -663,7 +706,7 @@ export default function HalftoneReveal({
   return (
     <div
       ref={containerRef}
-      className={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
+      className={['relative h-full w-full overflow-hidden touch-pan-y select-none', className].filter(Boolean).join(' ')}
       style={{ backgroundColor: paperColor, ...style }}
     >
       <img

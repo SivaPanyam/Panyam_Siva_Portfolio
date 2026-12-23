@@ -26,6 +26,7 @@ export default function Terminal() {
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [isTyping, setIsTyping] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
   const suggestion = inputVal.trim() === '' ? '' : getAutocompleteSuggestion(inputVal, currentPath);
 
@@ -38,6 +39,23 @@ export default function Terminal() {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  useEffect(() => {
+    if (!isMobile || !isTerminalOpen || typeof window === 'undefined' || !window.visualViewport) {
+      return;
+    }
+    const vv = window.visualViewport;
+    const handleViewportChange = () => {
+      setViewportHeight(Math.round(vv.height));
+    };
+    handleViewportChange();
+    vv.addEventListener('resize', handleViewportChange);
+    vv.addEventListener('scroll', handleViewportChange);
+    return () => {
+      vv.removeEventListener('resize', handleViewportChange);
+      vv.removeEventListener('scroll', handleViewportChange);
+    };
+  }, [isMobile, isTerminalOpen]);
 
   const logsEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -193,30 +211,35 @@ export default function Terminal() {
               if (e.target instanceof HTMLButtonElement || (e.target as HTMLElement).closest('button')) return;
               inputRef.current?.focus();
             }}
+            style={
+              isMobile && viewportHeight !== null
+                ? { height: `${viewportHeight}px`, maxHeight: `${viewportHeight}px` }
+                : undefined
+            }
             className={`bg-zinc-950/85 backdrop-blur-xl w-full flex flex-col font-mono text-zinc-300 overflow-hidden glass-panel-heavy scanlines-overlay relative ${
               isMobile 
-                ? 'h-full rounded-none border-none' 
+                ? 'h-[100dvh] max-h-[100dvh] rounded-none border-none' 
                 : 'border border-zinc-700/60 max-w-4xl rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] h-[78vh]'
             }`}
           >
             {/* Header Bar */}
-            <div className="flex justify-between items-center px-5 py-3 border-b border-zinc-900 bg-zinc-950/80 z-20">
-              <div className="flex items-center gap-2.5">
-                <div className="flex gap-1.5">
+            <div className="flex justify-between items-center gap-2 px-4 sm:px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:pt-3 border-b border-zinc-900 bg-zinc-950/80 z-20">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex gap-1.5 shrink-0">
                   <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
                   <span className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
                 </div>
-                <div className="flex items-center gap-1.5 text-zinc-400 font-bold uppercase tracking-wider text-[11px] ml-2">
-                  <TermIcon className="w-3.5 h-3.5 text-green-400" />
-                  <span>siva@neural-os: {pathDisplay} (bash)</span>
+                <div className="flex items-center gap-1.5 text-zinc-400 font-bold uppercase tracking-wider text-[11px] ml-1 sm:ml-2 min-w-0">
+                  <TermIcon className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                  <span className="truncate">siva@neural-os: {pathDisplay} (bash)</span>
                 </div>
               </div>
               <button 
                 type="button"
                 onClick={toggleTerminal} 
                 aria-label="Close terminal"
-                className="p-1.5 border border-zinc-800 hover:border-zinc-500 bg-zinc-950 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] p-2 border border-zinc-800 hover:border-zinc-500 bg-zinc-950 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 title="Close terminal (Esc)"
               >
                 <X className="w-4 h-4" />
@@ -225,7 +248,7 @@ export default function Terminal() {
 
             {/* Scrollable Logs Console */}
             <div 
-              className={`flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-4 font-mono z-10 ${
+              className={`flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-4 font-mono z-10 min-w-0 overscroll-contain ${
                 isMobile ? 'p-4' : 'p-6'
               }`}
               onClick={() => inputRef.current?.focus()}
@@ -234,19 +257,19 @@ export default function Terminal() {
 
               {/* Log Records */}
               {logs.map((log) => (
-                <div key={log.id} className="space-y-2">
-                  <div className="flex items-center gap-2 text-zinc-500 text-xs md:text-sm">
+                <div key={log.id} className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-zinc-500 text-xs md:text-sm min-w-0">
                     <span className="text-green-400 font-semibold">siva@neural-os</span>
                     <span className="text-zinc-600">:</span>
                     <span className="text-cyan-400 font-medium flex items-center gap-1">
                       <Folder className="w-3 h-3 inline opacity-70" /> {log.path}
                     </span>
-                    <span className="text-zinc-400 font-bold">$ {log.input}</span>
+                    <span className="text-zinc-400 font-bold break-words">$ {log.input}</span>
                     <span className="text-[9px] text-zinc-700 ml-auto select-none">{log.time}</span>
                   </div>
 
                   {/* Output Rendering */}
-                  <div className="pl-4 border-l border-zinc-900/80">
+                  <div className="pl-3 sm:pl-4 border-l border-zinc-900/80 min-w-0 overflow-x-auto">
                     <TerminalOutput 
                       content={log.output} 
                       onComplete={() => setIsTyping(false)} 
@@ -259,14 +282,14 @@ export default function Terminal() {
             </div>
 
             {/* Bottom Input Prompt */}
-            <div className="p-3.5 border-t border-zinc-900 bg-zinc-950/90 z-20">
-              <div className="flex items-center relative pl-2">
-                <span className="text-green-400 font-bold text-xs md:text-sm select-none mr-1.5">siva@neural-os</span>
-                <span className="text-zinc-600 mr-1 select-none">:</span>
-                <span className="text-cyan-400 text-xs md:text-sm select-none font-medium mr-2">{pathDisplay}$</span>
+            <div className="p-3 sm:p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom,0px))] border-t border-zinc-900 bg-zinc-950/90 z-20">
+              <div className="flex items-center relative pl-1 sm:pl-2 min-w-0">
+                <span className="hidden sm:inline text-green-400 font-bold text-xs md:text-sm select-none mr-1.5 shrink-0">siva@neural-os</span>
+                <span className="hidden sm:inline text-zinc-600 mr-1 select-none shrink-0">:</span>
+                <span className="text-cyan-400 text-xs md:text-sm select-none font-medium mr-2 shrink-0">{pathDisplay}$</span>
                 
                 {/* Autocomplete Dim Suggestion Overlay */}
-                <div className="absolute left-[200px] sm:left-[230px] right-4 flex items-center pointer-events-none text-xs md:text-sm font-mono leading-none select-none">
+                <div className="hidden sm:flex absolute left-[200px] sm:left-[230px] right-4 items-center pointer-events-none text-xs md:text-sm font-mono leading-none select-none">
                   <span 
                     ref={textMeasurerRef} 
                     className="text-transparent whitespace-pre overflow-hidden"
@@ -287,7 +310,11 @@ export default function Terminal() {
                   onChange={(e) => setInputVal(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder='Try "neofetch", "ls -la", or "cd projects"'
-                  className="w-full bg-transparent outline-none border-none text-zinc-100 placeholder:text-zinc-700 text-xs md:text-sm font-mono focus:ring-0 leading-none relative z-10"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="send"
+                  className="flex-1 min-w-0 min-h-[44px] bg-transparent outline-none border-none text-zinc-100 placeholder:text-zinc-700 text-base sm:text-sm font-mono focus:ring-0 leading-none relative z-10"
                   autoFocus
                 />
 

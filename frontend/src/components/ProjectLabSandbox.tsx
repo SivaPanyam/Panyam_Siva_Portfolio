@@ -122,7 +122,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                   <button
                     type="button"
                     onClick={() => setAgentStrategy('baseline')}
-                    className={`py-2 px-3 border text-xs font-mono rounded-lg transition-all cursor-pointer ${
+                    className={`min-h-[44px] py-2 px-3 border text-xs font-mono rounded-lg transition-all cursor-pointer ${
                       agentStrategy === 'baseline'
                         ? 'border-red-500 bg-red-500/10 text-red-300 font-bold'
                         : 'border-zinc-800 bg-zinc-900/40 text-zinc-300'
@@ -133,7 +133,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                   <button
                     type="button"
                     onClick={() => setAgentStrategy('recovery')}
-                    className={`py-2 px-3 border text-xs font-mono rounded-lg transition-all cursor-pointer ${
+                    className={`min-h-[44px] py-2 px-3 border text-xs font-mono rounded-lg transition-all cursor-pointer ${
                       agentStrategy === 'recovery'
                         ? 'border-amber-500 bg-amber-500/10 text-amber-300 font-bold'
                         : 'border-zinc-800 bg-zinc-900/40 text-zinc-300'
@@ -153,19 +153,19 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                 type="button"
                 onClick={runAgentTest}
                 disabled={agentRunning}
-                className="w-full py-3 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full min-h-[44px] py-3 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {agentRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {agentRunning ? 'Running Trace...' : 'Run Benchmark Sample'}
               </button>
             </div>
 
-            <div className="border border-zinc-800 bg-black/90 p-4 rounded-xl flex flex-col justify-between font-mono text-xs min-h-[200px]">
-              <div className="text-zinc-300 uppercase tracking-wider border-b border-zinc-900 pb-2 mb-2 flex justify-between">
+            <div className="border border-zinc-800 bg-black/90 p-4 rounded-xl flex flex-col justify-between font-mono text-xs min-h-[200px] min-w-0">
+              <div className="text-zinc-300 uppercase tracking-wider border-b border-zinc-900 pb-2 mb-2 flex justify-between gap-2">
                 <span>Execution Trace</span>
                 <span className="text-amber-300">Step {agentStep}</span>
               </div>
-              <div className="space-y-1.5 overflow-y-auto max-h-[160px] text-left">
+              <div className="space-y-1.5 overflow-x-auto overflow-y-auto max-h-[160px] text-left min-w-0">
                 {agentLogs.map((log, i) => (
                   <div
                     key={i}
@@ -202,7 +202,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
             <button
               type="button"
               onClick={() => setSentinelStage('ingested')}
-              className={`p-3 rounded-lg border text-left cursor-pointer ${
+              className={`min-h-[44px] p-3 rounded-lg border text-left cursor-pointer ${
                 sentinelStage === 'ingested' ? 'border-cyan-500 bg-cyan-500/10 text-white' : 'border-zinc-800 text-zinc-300'
               }`}
             >
@@ -211,7 +211,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
             <button
               type="button"
               onClick={() => setSentinelStage('retrieved')}
-              className={`p-3 rounded-lg border text-left cursor-pointer ${
+              className={`min-h-[44px] p-3 rounded-lg border text-left cursor-pointer ${
                 sentinelStage === 'retrieved' ? 'border-cyan-500 bg-cyan-500/10 text-white' : 'border-zinc-800 text-zinc-300'
               }`}
             >
@@ -220,7 +220,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
             <button
               type="button"
               onClick={() => setSentinelStage('reviewed')}
-              className={`p-3 rounded-lg border text-left cursor-pointer ${
+              className={`min-h-[44px] p-3 rounded-lg border text-left cursor-pointer ${
                 sentinelStage === 'reviewed' ? 'border-cyan-500 bg-cyan-500/10 text-white' : 'border-zinc-800 text-zinc-300'
               }`}
             >
@@ -254,11 +254,11 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
             <button
               type="button"
               onClick={() => setCaptionArch('cnn-lstm')}
-              className={`p-3 rounded-lg border text-left cursor-pointer ${
+              className={`min-h-[44px] p-3 rounded-lg border text-left cursor-pointer ${
                 captionArch === 'cnn-lstm' ? 'border-violet-500 bg-violet-500/10 text-white' : 'border-zinc-800 text-zinc-300'
               }`}
             >
@@ -267,7 +267,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
             <button
               type="button"
               onClick={() => setCaptionArch('vit-attn')}
-              className={`p-3 rounded-lg border text-left cursor-pointer ${
+              className={`min-h-[44px] p-3 rounded-lg border text-left cursor-pointer ${
                 captionArch === 'vit-attn' ? 'border-violet-500 bg-violet-500/10 text-white' : 'border-zinc-800 text-zinc-300'
               }`}
             >
@@ -312,7 +312,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
               <button
                 type="button"
                 onClick={() => setResolvedIncident(true)}
-                className="py-2.5 px-4 bg-rose-500/10 border border-rose-500/30 hover:border-rose-400 text-rose-300 font-bold rounded cursor-pointer"
+                className="min-h-[44px] py-2.5 px-4 bg-rose-500/10 border border-rose-500/30 hover:border-rose-400 text-rose-300 font-bold rounded cursor-pointer break-words text-left max-w-full"
               >
                 Run: git reflog && git reset --hard HEAD@&#123;1&#125;
               </button>
@@ -344,7 +344,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                 key={h}
                 type="button"
                 onClick={() => setForecastHorizon(h)}
-                className={`py-2 px-4 border rounded font-mono text-xs cursor-pointer ${
+                className={`min-h-[44px] py-2 px-4 border rounded font-mono text-xs cursor-pointer ${
                   forecastHorizon === h ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300 font-bold' : 'border-zinc-800 text-zinc-300'
                 }`}
               >
@@ -377,9 +377,9 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
             <div className="space-y-4">
               <div className="space-y-2">
                 <span className="text-xs font-mono text-zinc-300 block">Query Vector Dimensions</span>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3">
                   {[0, 1, 2].map((idx) => (
-                    <div key={idx} className="flex-1 space-y-1">
+                    <div key={idx} className="space-y-1">
                       <label htmlFor={`va-${idx}`} className="text-xs text-zinc-400 font-mono block">
                         Dim {idx + 1}
                       </label>
@@ -395,7 +395,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                           next[idx] = parseFloat(e.target.value);
                           setVA(next);
                         }}
-                        className="w-full accent-violet-500"
+                        className="w-full min-h-[44px] accent-violet-500"
                       />
                       <div className="text-xs font-mono text-white text-center">{vA[idx]}</div>
                     </div>
@@ -405,9 +405,9 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
 
               <div className="space-y-2">
                 <span className="text-xs font-mono text-zinc-300 block">Document Vector Dimensions</span>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3">
                   {[0, 1, 2].map((idx) => (
-                    <div key={idx} className="flex-1 space-y-1">
+                    <div key={idx} className="space-y-1">
                       <label htmlFor={`vb-${idx}`} className="text-xs text-zinc-400 font-mono block">
                         Dim {idx + 1}
                       </label>
@@ -423,7 +423,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                           next[idx] = parseFloat(e.target.value);
                           setVB(next);
                         }}
-                        className="w-full accent-violet-500"
+                        className="w-full min-h-[44px] accent-violet-500"
                       />
                       <div className="text-xs font-mono text-white text-center">{vB[idx]}</div>
                     </div>
@@ -463,7 +463,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full p-2.5 border border-zinc-800 bg-zinc-900 text-xs text-white rounded font-mono focus:border-cyan-500 outline-none"
+              className="w-full min-h-[44px] p-2.5 border border-zinc-800 bg-zinc-900 text-base sm:text-xs text-white rounded font-mono focus:border-cyan-500 outline-none"
             />
             <div className="p-4 border border-zinc-800 bg-zinc-950 rounded-xl text-zinc-300">
               Querying <span className="text-cyan-300 font-bold">"{searchQuery || '...'}"</span> merges SQLite FTS5 full-text matches with dense vector ranks via Reciprocal Rank Fusion (RRF).
@@ -486,12 +486,12 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
 
           <div className="grid md:grid-cols-2 gap-4 font-mono text-xs">
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                 <select
                   aria-label="Select crop"
                   value={selectedCrop}
                   onChange={(e) => setSelectedCrop(e.target.value)}
-                  className="p-2 border border-zinc-800 bg-zinc-900 text-xs text-white rounded"
+                  className="min-h-[44px] p-2 border border-zinc-800 bg-zinc-900 text-base sm:text-xs text-white rounded"
                 >
                   <option value="tomato">Tomato</option>
                   <option value="onion">Onion</option>
@@ -502,7 +502,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
                   aria-label="Select APMC market"
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="p-2 border border-zinc-800 bg-zinc-900 text-xs text-white rounded"
+                  className="min-h-[44px] p-2 border border-zinc-800 bg-zinc-900 text-base sm:text-xs text-white rounded"
                 >
                   <option value="Kurnool">Kurnool APMC</option>
                   <option value="Nashik">Nashik APMC</option>
@@ -512,7 +512,7 @@ export default function ProjectLabSandbox({ projectId }: SandboxProps) {
               <button
                 type="button"
                 onClick={runVoiceLookup}
-                className="w-full py-2.5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-bold rounded cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-bold rounded cursor-pointer"
               >
                 Preview Pipeline Flow
               </button>

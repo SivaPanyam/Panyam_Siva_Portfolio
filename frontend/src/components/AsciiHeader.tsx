@@ -15,9 +15,9 @@ export default function AsciiHeader() {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="text-zinc-500 font-mono text-[9px] md:text-[10px] leading-tight select-none border-b border-zinc-900 pb-5 mb-5"
+      className="min-w-0 w-full max-w-full overflow-hidden text-zinc-500 font-mono text-[9px] md:text-[10px] leading-tight select-none border-b border-zinc-900 pb-5 mb-5"
     >
-      <pre className="whitespace-pre overflow-x-auto text-zinc-400 font-bold font-mono">
+      <pre className="whitespace-pre overflow-x-auto max-w-full text-zinc-400 font-bold font-mono">
         {asciiArt}
       </pre>
       <div className="grid sm:grid-cols-3 gap-2 mt-4 text-zinc-500 uppercase tracking-widest text-[8px] md:text-[9px]">

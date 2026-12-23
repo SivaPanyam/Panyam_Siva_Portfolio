@@ -40,6 +40,14 @@ const FROSTED_SHADOW = [
   '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
 ].join(', ');
 
+function isMobileOrCoarsePointer(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.innerWidth < 768) return true;
+  return Boolean(
+    window.matchMedia?.('(max-width: 767px), (pointer: coarse), (hover: none)').matches
+  );
+}
+
 function detectSvgFilterSupport(): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined' || typeof navigator === 'undefined') {
     return false;
@@ -151,13 +159,28 @@ export function GlassSurface({
   const softId = `soft-${uniqueId}`;
 
   const [svgSupported] = useState<boolean>(() => detectSvgFilterSupport());
+  const [isMobileOrCoarse, setIsMobileOrCoarse] = useState<boolean>(() => isMobileOrCoarsePointer());
   const [boxSize, setBoxSize] = useState<{ width: number; height: number }>({ width: 400, height: 200 });
 
   const containerRef = useRef<HTMLDivElement>(null);
   const lastSizeRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
-  // Only enable SVG displacement when refraction is active, supported, and not forced to a heavy mirror/webgl mode
-  const useSvgRefraction = refraction && svgSupported && (renderer === 'auto' || renderer === 'svg');
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => setIsMobileOrCoarse(isMobileOrCoarsePointer());
+    update();
+    window.addEventListener('resize', update);
+    const mediaQuery = window.matchMedia?.('(max-width: 767px), (pointer: coarse), (hover: none)');
+    mediaQuery?.addEventListener?.('change', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      mediaQuery?.removeEventListener?.('change', update);
+    };
+  }, []);
+
+  // Only enable SVG displacement when refraction is active, supported, desktop fine-pointer, and not forced to a heavy mirror/webgl mode
+  const useSvgRefraction =
+    refraction && svgSupported && !isMobileOrCoarse && (renderer === 'auto' || renderer === 'svg');
 
   useEffect(() => {
     if (!useSvgRefraction) return;

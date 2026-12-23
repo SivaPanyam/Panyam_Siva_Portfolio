@@ -122,14 +122,14 @@ export default function ApiFlowSimulator({ steps, themeColor }: ApiSimulatorProp
   if (!activeStep) return null;
 
   return (
-    <div className="grid lg:grid-cols-5 gap-6 font-mono text-xs w-full text-zinc-300">
-      <div className="lg:col-span-2 flex flex-col gap-2.5">
+    <div className="grid lg:grid-cols-5 gap-6 font-mono text-xs w-full text-zinc-300 min-w-0">
+      <div className="lg:col-span-2 flex flex-col gap-2.5 min-w-0">
         <div className="text-xs text-zinc-400 uppercase tracking-widest border-b border-zinc-900 pb-2 mb-1 flex items-center gap-1.5">
-          <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+          <Terminal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>API Sequence Map</span>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 min-w-0">
           {steps.map((step, idx) => {
             const isActive = idx === activeStepIdx;
             return (
@@ -137,13 +137,13 @@ export default function ApiFlowSimulator({ steps, themeColor }: ApiSimulatorProp
                 key={step.step}
                 type="button"
                 onClick={() => handleSelectStep(idx)}
-                className={`p-3.5 rounded-lg border text-left cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                className={`min-h-[44px] min-w-0 p-3.5 rounded-lg border text-left cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isActive
                     ? theme.activeStepBorder
                     : 'bg-zinc-950/40 border-zinc-900 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
                   <span
                     className={`text-xs uppercase tracking-wider px-2 py-0.5 rounded border ${
                       isActive ? 'bg-white text-black border-white font-bold' : 'bg-zinc-900 border-zinc-800 text-zinc-300'
@@ -163,20 +163,20 @@ export default function ApiFlowSimulator({ steps, themeColor }: ApiSimulatorProp
         </div>
       </div>
 
-      <div className="lg:col-span-3 flex flex-col gap-3 min-h-[360px]">
-        <div className="flex justify-between items-center bg-zinc-950 border border-zinc-900 rounded-t-lg px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
-            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
-            <span className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
-            <span className="text-xs text-zinc-400 ml-2">request_trace.sh</span>
+      <div className="lg:col-span-3 flex flex-col gap-3 min-h-[300px] sm:min-h-[360px] min-w-0">
+        <div className="flex flex-wrap justify-between items-center gap-2 bg-zinc-950 border border-zinc-900 rounded-t-lg px-3 sm:px-4 py-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500/60 shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/60 shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-green-500/60 shrink-0" />
+            <span className="text-xs text-zinc-400 ml-1 sm:ml-2 truncate">request_trace.sh</span>
           </div>
-          <span className="text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 rounded px-2 py-0.5 uppercase">
+          <span className="text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 rounded px-2 py-0.5 uppercase shrink-0">
             Example Trace
           </span>
         </div>
 
-        <div className="flex-1 bg-black/95 border-x border-b border-zinc-900 rounded-b-lg p-5 overflow-y-auto max-h-[320px] custom-scrollbar flex flex-col gap-1.5 font-mono text-xs text-zinc-300 min-h-[240px]">
+        <div className="flex-1 bg-black/95 border-x border-b border-zinc-900 rounded-b-lg p-3.5 sm:p-5 overflow-x-auto overflow-y-auto max-h-[320px] custom-scrollbar flex flex-col gap-1.5 font-mono text-xs text-zinc-300 min-h-[200px] sm:min-h-[240px] min-w-0">
           {displayedLogs.map((log, idx) => {
             const isJson = log.startsWith('{') || log.startsWith('[') || log.includes('  "');
             const isError = log.includes('[ERROR]');
@@ -192,7 +192,7 @@ export default function ApiFlowSimulator({ steps, themeColor }: ApiSimulatorProp
             else if (isJson) logColorClass = 'text-cyan-300';
 
             return (
-              <pre key={idx} className={`whitespace-pre-wrap font-mono text-xs ${logColorClass}`}>
+              <pre key={idx} className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-mono text-xs ${logColorClass}`}>
                 {log}
               </pre>
             );
@@ -205,17 +205,17 @@ export default function ApiFlowSimulator({ steps, themeColor }: ApiSimulatorProp
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-zinc-900 bg-zinc-950/40 rounded-xl">
-          <div className="space-y-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-zinc-900 bg-zinc-950/40 rounded-xl min-w-0">
+          <div className="space-y-1 min-w-0">
             <span className="text-xs text-zinc-400 uppercase block">Step Description</span>
-            <p className="text-xs text-zinc-300 leading-relaxed font-sans">{activeStep.description}</p>
+            <p className="text-xs text-zinc-300 leading-relaxed font-sans break-words">{activeStep.description}</p>
           </div>
 
           <button
             type="button"
             onClick={runSimulation}
             disabled={isSimulating}
-            className={`px-4 py-2.5 border rounded-lg font-semibold tracking-wider text-xs uppercase transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+            className={`min-h-[44px] w-full sm:w-auto px-4 py-2.5 border rounded-lg font-semibold tracking-wider text-xs uppercase transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
               isSimulating
                 ? 'border-zinc-800 text-zinc-400 bg-zinc-900/20'
                 : simulationProgress === 'completed'

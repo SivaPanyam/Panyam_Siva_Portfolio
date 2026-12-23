@@ -4,7 +4,7 @@ import type { KeyboardEvent } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useUIStore } from '../store/uiStore';
 import { portfolioProjects } from '../utils/projectData';
-import { Search, Navigation, Terminal, Cpu, FileText, ArrowRight } from 'lucide-react';
+import { Search, Navigation, Terminal, Cpu, FileText, ArrowRight, X } from 'lucide-react';
 
 interface PaletteAction {
   id: string;
@@ -31,9 +31,34 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
 
   const [query, setQuery] = useState('');
   const [focusedIdx, setFocusedIdx] = useState(0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile || !isCommandPaletteOpen || typeof window === 'undefined' || !window.visualViewport) {
+      return;
+    }
+    const vv = window.visualViewport;
+    const handleViewportChange = () => setViewportHeight(Math.round(vv.height));
+    handleViewportChange();
+    vv.addEventListener('resize', handleViewportChange);
+    vv.addEventListener('scroll', handleViewportChange);
+    return () => {
+      vv.removeEventListener('resize', handleViewportChange);
+      vv.removeEventListener('scroll', handleViewportChange);
+    };
+  }, [isMobile, isCommandPaletteOpen]);
 
   useEffect(() => {
     if (isCommandPaletteOpen) {
@@ -227,13 +252,13 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
   return (
     <AnimatePresence>
       {isCommandPaletteOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4">
+        <div className="fixed inset-0 z-50 flex items-start justify-center p-0 sm:pt-[15vh] sm:px-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={toggleCommandPalette}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer touch-none"
           />
 
           <motion.div
@@ -241,12 +266,17 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="w-full max-w-xl bg-zinc-950 border border-zinc-800 rounded-xl shadow-2xl flex flex-col overflow-hidden glass-panel z-10 scanlines-overlay font-mono outline-none"
+            style={
+              isMobile && viewportHeight !== null
+                ? { height: `${viewportHeight}px`, maxHeight: `${viewportHeight}px` }
+                : undefined
+            }
+            className="w-full sm:max-w-xl h-[100dvh] sm:h-auto bg-zinc-950 border-0 sm:border sm:border-zinc-800 rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden glass-panel z-10 scanlines-overlay font-mono outline-none"
             role="dialog"
             aria-modal="true"
             aria-label="System Command Palette"
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-900 bg-zinc-950/60">
+            <div className="flex items-center gap-2 sm:gap-3 px-4 pb-3 pt-[max(0.875rem,env(safe-area-inset-top,0px))] sm:py-3.5 border-b border-zinc-900 bg-zinc-950/60">
               <Search className="w-4 h-4 text-zinc-400 shrink-0" />
               <input
                 ref={inputRef}
@@ -258,14 +288,22 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search projects, sections, or commands..."
-                className="w-full bg-transparent outline-none border-none text-zinc-200 placeholder:text-zinc-500 text-xs md:text-sm font-mono focus:ring-0 p-0 leading-none"
+                className="w-full min-h-[44px] bg-transparent outline-none border-none text-zinc-200 placeholder:text-zinc-500 text-base sm:text-sm font-mono focus:ring-0 p-0 leading-none"
                 role="combobox"
                 aria-expanded={isCommandPaletteOpen}
                 aria-autocomplete="list"
                 aria-controls="palette-options"
                 aria-activedescendant={filtered[activeFocusedIdx] ? `palette-option-${filtered[activeFocusedIdx].id}` : undefined}
               />
-              <div className="text-xs text-zinc-400 bg-zinc-900 border border-zinc-800 rounded px-2 py-0.5 select-none font-sans shrink-0">
+              <button
+                type="button"
+                onClick={toggleCommandPalette}
+                aria-label="Close command palette"
+                className="sm:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 border border-zinc-800 hover:border-zinc-600 rounded-lg text-zinc-300 hover:text-white bg-zinc-900/70 shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <div className="hidden sm:block text-xs text-zinc-400 bg-zinc-900 border border-zinc-800 rounded px-2 py-0.5 select-none font-sans shrink-0">
                 ESC
               </div>
             </div>
@@ -275,7 +313,7 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
               id="palette-options"
               role="listbox"
               aria-label="Available command and section actions"
-              className="max-h-[320px] overflow-y-auto custom-scrollbar p-2 space-y-0.5"
+              className="flex-1 sm:flex-none sm:max-h-[320px] overflow-y-auto overscroll-contain custom-scrollbar p-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-2 space-y-0.5"
             >
               {filtered.length > 0 ? (
                 filtered.map((action, idx) => {
@@ -294,7 +332,7 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
                       tabIndex={isFocused ? 0 : -1}
                       onClick={action.action}
                       onMouseEnter={() => setFocusedIdx(idx)}
-                      className={`w-full text-left p-3 rounded-lg flex items-center justify-between gap-4 cursor-pointer transition-all duration-150 ${
+                      className={`w-full min-h-[44px] text-left p-3 rounded-lg flex items-center justify-between gap-4 cursor-pointer transition-all duration-150 ${
                         isFocused
                           ? 'bg-zinc-900 border border-zinc-800/80 text-white shadow-md'
                           : 'border border-transparent text-zinc-400 hover:text-zinc-200'
@@ -333,7 +371,7 @@ export default function CommandPalette({ onSelectProject }: PaletteProps) {
               )}
             </div>
 
-            <div className="px-4 py-2 bg-zinc-950/90 border-t border-zinc-900 flex justify-between items-center text-xs text-zinc-400 select-none">
+            <div className="hidden sm:flex px-4 py-2 bg-zinc-950/90 border-t border-zinc-900 justify-between items-center text-xs text-zinc-400 select-none">
               <div className="flex gap-3">
                 <span>↑↓ navigate</span>
                 <span>↵ select</span>

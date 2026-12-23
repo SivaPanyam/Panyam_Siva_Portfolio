@@ -1,5 +1,5 @@
 // frontend/src/components/ProjectCard.tsx
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import {
@@ -114,10 +114,10 @@ const themeStyles: Record<
 function CaptionComparisonPreview() {
   return (
     <div
-      className="mb-4 p-3 rounded-xl border border-violet-500/20 bg-zinc-950/80 font-mono text-xs"
+      className="mb-4 p-3 rounded-xl border border-violet-500/20 bg-zinc-950/80 font-mono text-xs min-w-0 overflow-hidden"
       aria-label="Flickr8k BLEU-4 comparison preview"
     >
-      <div className="flex items-center justify-between text-zinc-300 mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-300 mb-2">
         <span className="font-semibold">Flickr8k BLEU-4</span>
         <span className="text-violet-300 font-bold">17.47 → 22.17</span>
       </div>
@@ -145,10 +145,10 @@ function CaptionComparisonPreview() {
 function GitDagPreview() {
   return (
     <div
-      className="mb-4 p-3 rounded-xl border border-rose-500/20 bg-zinc-950/80 font-mono text-xs"
+      className="mb-4 p-3 rounded-xl border border-rose-500/20 bg-zinc-950/80 font-mono text-xs min-w-0 overflow-hidden"
       aria-label="In-browser commit DAG visualizer preview"
     >
-      <div className="flex items-center justify-between text-zinc-300 mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-300 mb-2">
         <span className="font-semibold">Commit DAG &amp; Reflog</span>
         <span className="text-rose-300 font-bold">14 Scenarios</span>
       </div>
@@ -178,6 +178,33 @@ export default function ProjectCard({
 }: CardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const [isTouchOrMobile, setIsTouchOrMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.innerWidth < 768 ||
+      Boolean(window.matchMedia?.('(max-width: 767px), (pointer: coarse), (hover: none)').matches)
+    );
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => {
+      setIsTouchOrMobile(
+        window.innerWidth < 768 ||
+          Boolean(window.matchMedia?.('(max-width: 767px), (pointer: coarse), (hover: none)').matches)
+      );
+    };
+    update();
+    window.addEventListener('resize', update);
+    const mq = window.matchMedia?.('(max-width: 767px), (pointer: coarse), (hover: none)');
+    mq?.addEventListener?.('change', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      mq?.removeEventListener?.('change', update);
+    };
+  }, []);
+
+  const disableTilt = Boolean(shouldReduceMotion || isTouchOrMobile);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -197,7 +224,7 @@ export default function ProjectCard({
   const Icon = iconMap[project.iconName] || Cpu;
 
   const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
-    if (shouldReduceMotion || !cardRef.current) return;
+    if (disableTilt || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const relativeX = e.clientX - rect.left;
     const relativeY = e.clientY - rect.top;
@@ -209,18 +236,19 @@ export default function ProjectCard({
   };
 
   const handleMouseLeave = () => {
+    if (disableTilt) return;
     x.set(0);
     y.set(0);
   };
 
   return (
-    <div className="perspective-1000 w-full h-full">
+    <div className="perspective-1000 w-full h-full min-w-0">
       <motion.article
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={shouldReduceMotion ? undefined : { rotateX, rotateY }}
-        className={`w-full group h-full relative ${
+        style={disableTilt ? undefined : { rotateX, rotateY }}
+        className={`w-full group h-full relative min-w-0 ${
           refraction ? 'rounded-[20px]' : 'rounded-2xl'
         } border border-zinc-800/90 preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
       >
@@ -229,18 +257,18 @@ export default function ProjectCard({
           borderRadius={refraction ? 20 : 16}
           height="100%"
           className="h-full"
-          contentClassName="p-6 flex flex-col justify-between h-full"
+          contentClassName="p-4 sm:p-6 flex flex-col justify-between h-full min-w-0"
         >
-          <div className="preserve-3d flex flex-col justify-between h-full relative z-20">
+          <div className="preserve-3d flex flex-col justify-between h-full relative z-20 min-w-0">
           {/* Header */}
-          <div className="flex justify-between items-start gap-3 mb-4">
-            <div className={`p-2.5 bg-zinc-950 border rounded-xl relative ${style.iconRing}`}>
+          <div className="flex justify-between items-start gap-3 mb-4 min-w-0">
+            <div className={`p-2.5 bg-zinc-950 border rounded-xl relative shrink-0 ${style.iconRing}`}>
               <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
               {project.runtimeNote && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-300">
+                <span className="text-xs font-mono px-2 py-0.5 rounded border border-zinc-800 bg-zinc-950 text-zinc-300 break-words">
                   {project.runtimeNote}
                 </span>
               )}
@@ -251,16 +279,16 @@ export default function ProjectCard({
           </div>
 
           {/* Body */}
-          <div className="mb-4">
-            <h3 className="text-xl font-black text-white tracking-tight mb-1.5">
+          <div className="mb-4 min-w-0">
+            <h3 className="text-xl font-black text-white tracking-tight mb-1.5 break-words">
               {project.title}
             </h3>
-            <p className="text-zinc-300 font-sans text-xs md:text-sm leading-relaxed mb-4">
+            <p className="text-zinc-300 font-sans text-xs md:text-sm leading-relaxed mb-4 break-words">
               {project.summary}
             </p>
 
             {/* Concrete Result */}
-            <div className={`p-3 rounded-xl border text-xs leading-relaxed font-sans mb-4 ${style.resultBox}`}>
+            <div className={`p-3 rounded-xl border text-xs leading-relaxed font-sans mb-4 min-w-0 break-words ${style.resultBox}`}>
               <span className="font-mono font-bold uppercase tracking-wider text-xs block mb-1">
                 Verified Outcome
               </span>
@@ -273,7 +301,7 @@ export default function ProjectCard({
           </div>
 
           {/* Stack chips */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
+          <div className="flex flex-wrap gap-1.5 mb-4 min-w-0">
             {project.techStack.slice(0, 4).map((tech, idx) => (
               <span
                 key={idx}
@@ -289,7 +317,7 @@ export default function ProjectCard({
             <button
               type="button"
               onClick={onClick}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white text-black hover:bg-zinc-200 text-xs font-mono font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg bg-white text-black hover:bg-zinc-200 text-xs font-mono font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Case study</span>
@@ -300,7 +328,7 @@ export default function ProjectCard({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GitHub</span>
@@ -312,7 +340,7 @@ export default function ProjectCard({
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-200 hover:text-white hover:border-zinc-500 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Live demo</span>
@@ -321,7 +349,7 @@ export default function ProjectCard({
           </div>
           </div>
         </PortfolioGlassCard>
-        {!shouldReduceMotion && (
+        {!disableTilt && (
           <motion.div
             className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
             style={{ background: spotlightBackground }}

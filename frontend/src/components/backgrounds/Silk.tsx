@@ -695,7 +695,7 @@ const Silk = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (reducedMotionRef.current) return;
+      if (reducedMotionRef.current || !settingsRef.current.mouseInteraction) return;
       const point = locate(event);
       pointer.x = point.x;
       pointer.y = point.y;

@@ -125,6 +125,7 @@ const styles = `
 @keyframes split-flap-reveal{0%{clip-path:inset(0 0 100% 0)}23.14%{clip-path:inset(0 0 99.21% 0)}29.67%{clip-path:inset(0 0 95.55% 0)}33.95%{clip-path:inset(0 0 89.09% 0)}37.41%{clip-path:inset(0 0 79.46% 0)}40.56%{clip-path:inset(0 0 66.05% 0)}43.73%{clip-path:inset(0 0 47.69% 0)}47.38%{clip-path:inset(0 0 21.22% 0)}50%,100%{clip-path:inset(0 0 0 0)}}
 @keyframes split-flap-cover{0%,50%{clip-path:inset(0 0 0 0)}54.42%{clip-path:inset(35.75% 0 0 0)}57.44%{clip-path:inset(55.86% 0 0 0)}60.39%{clip-path:inset(70.63% 0 0 0)}63.65%{clip-path:inset(81.86% 0 0 0)}67.65%{clip-path:inset(90.23% 0 0 0)}73.17%{clip-path:inset(96% 0 0 0)}82.62%{clip-path:inset(99.25% 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
 @media (prefers-reduced-motion: reduce){.split-flap-text__flap,.split-flap-text__flap::after,.split-flap-text__shade,.split-flap-text__half{animation:none !important}}
+@media (max-width: 767px), (pointer: coarse){.split-flap-text__tile{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(244,241,234,.11),rgba(18,15,23,.68))}.split-flap-text__tile.is-space{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent}}
 `;
 
 const toCssUnit = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
@@ -523,7 +524,7 @@ const SplitFlapText = ({
     'split-flap-text',
     minimal && 'split-flap-text--minimal',
     sheen > 0 && 'split-flap-text--glare',
-    'relative inline-flex flex-wrap items-center max-w-full whitespace-pre select-none',
+    'relative inline-flex flex-wrap items-center max-w-full whitespace-pre select-none touch-manipulation',
     replayOnClick && !prefersReducedMotion && 'cursor-pointer',
     className
   ]

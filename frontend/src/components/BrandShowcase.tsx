@@ -104,7 +104,7 @@ export const BrandShowcase: React.FC = () => {
           </h3>
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">Autonomous Design Pipeline v1.0.0</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {(['logo', 'assets', 'typography', 'elevation', 'motion'] as const).map((tab) => (
             <button
               key={tab}

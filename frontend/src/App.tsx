@@ -90,13 +90,14 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`bg-[#05060a] text-zinc-100 min-h-screen relative font-mono overflow-x-hidden selection:bg-white selection:text-black transition-colors duration-700 theme-${activeTheme} ${
+        className={`bg-[#05060a] text-zinc-100 min-h-[100svh] relative font-mono overflow-x-hidden overflow-x-clip selection:bg-white selection:text-black transition-colors duration-700 theme-${activeTheme} ${
           isDevModeActive ? 'dev-mode-active' : ''
         }`}
       >
         <div className="fixed inset-0 z-0 pointer-events-none">
           <Silk
-            speed={isMobile ? 2.2 : 3.2}
+            speed={isMobile ? 1.8 : 3.2}
+            dpr={isMobile ? 1 : undefined}
             scale={1.15}
             color="#1d4ed8"
             sheenColor="#38bdf8"
@@ -106,6 +107,7 @@ function App() {
             depth={0.75}
             glow={0.42}
             mouseInteraction={!isMobile}
+            clickRipple={!isMobile}
             interactionStrength={0.65}
           />
         </div>
@@ -131,22 +133,24 @@ function App() {
 
               <DockNavbar />
 
-              <div className="hidden lg:block">
-                <SystemTelemetryInspector />
-              </div>
+              {!isMobile && (
+                <div className="hidden lg:block">
+                  <SystemTelemetryInspector />
+                </div>
+              )}
 
-              <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-16 relative z-10">
+              <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-[calc(4.75rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] relative z-10">
                 {/* 1. HERO SECTION */}
                 <section
                   id="home"
-                  className="min-h-[76vh] py-10 md:py-16 flex items-center relative scroll-mt-24"
+                  className="min-h-0 md:min-h-[76vh] py-6 sm:py-10 md:py-16 flex items-center relative scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]"
                 >
-                  <div className="w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_320px] gap-10 md:gap-12 items-center">
+                  <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 md:gap-12 items-center">
                     <motion.div
                       initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={transitions.easeSnappy}
-                      className="min-w-0 max-w-3xl space-y-6 text-left"
+                      className="min-w-0 max-w-3xl space-y-4 sm:space-y-6 text-left"
                     >
                       <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">
                         <span
@@ -164,8 +168,8 @@ function App() {
                           tileColor="rgba(18, 15, 23, 0.28)"
                           textColor="#f4f1ea"
                           accentColor="#f4f1ea"
-                          fontSize="clamp(1.5rem, 6.1vw, 3.25rem)"
-                          gap="clamp(3px, 0.7vw, 6px)"
+                          fontSize="clamp(1.4rem, 6.8vw, 3.25rem)"
+                          gap="clamp(2.5px, 0.7vw, 6px)"
                           tileRadius={8}
                           flipDuration={0.11}
                           stagger={0.055}
@@ -186,7 +190,7 @@ function App() {
                           typingSpeed={55}
                           deletingSpeed={30}
                           pauseDuration={2200}
-                          className="block text-xl sm:text-2xl md:text-3xl font-bold text-[#e4e4e7] mt-3 min-h-[1.5em]"
+                          className="block text-xl sm:text-2xl md:text-3xl font-bold text-[#e4e4e7] mt-3 min-h-[2.8em] sm:min-h-[1.5em] leading-snug break-words"
                         />
                       </h1>
 
@@ -195,10 +199,10 @@ function App() {
                       </p>
 
                       {/* Primary & Secondary CTAs */}
-                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                         <a
                           href="#projects"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <span>View projects</span>
                           <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -208,7 +212,7 @@ function App() {
                           href="/Panyam_Siva_Resume.pdf"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <FileText className="w-4 h-4" aria-hidden="true" />
                           <span>View résumé (PDF)</span>
@@ -216,7 +220,7 @@ function App() {
 
                         <a
                           href="mailto:sivapanyam1@gmail.com"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <Mail className="w-4 h-4" aria-hidden="true" />
                           <span>Email me</span>
@@ -225,7 +229,7 @@ function App() {
                         <button
                           type="button"
                           onClick={toggleTerminal}
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <TermIcon className="w-4 h-4 text-zinc-300" aria-hidden="true" />
                           <span>Open interactive shell (`)</span>
@@ -237,12 +241,12 @@ function App() {
                       initial={{ opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={transitions.easeSnappy}
-                      className="min-w-0 flex justify-center md:justify-end"
+                      className="min-w-0 flex justify-center lg:justify-end"
                     >
                       <PortfolioGlassCard
-                        refraction={true}
+                        refraction={!isMobile}
                         borderRadius={20}
-                        className="w-64 sm:w-72 lg:w-80 max-w-full mx-auto border border-zinc-700/70 shadow-[0_0_40px_-12px_rgba(244,241,234,0.18)]"
+                        className="w-56 sm:w-72 lg:w-80 max-w-full mx-auto border border-zinc-700/70 shadow-[0_0_40px_-12px_rgba(244,241,234,0.18)]"
                         contentClassName="p-1.5"
                       >
                         <HalftoneReveal
@@ -253,7 +257,7 @@ function App() {
                           shape="dot"
                           inkColor="#f4f1ea"
                           paperColor="#120f17"
-                          cellSize={6}
+                          cellSize={isMobile ? 8 : 6}
                           angle={45}
                           dotScale={1}
                           contrast={1.1}
@@ -272,7 +276,7 @@ function App() {
                 </section>
 
                 {/* 2. PROJECTS SECTION */}
-                <section id="projects" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
+                <section id="projects" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -317,7 +321,7 @@ function App() {
                 </section>
 
                 {/* 3. EXPERIENCE SECTION */}
-                <section id="experience" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
+                <section id="experience" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -332,7 +336,7 @@ function App() {
                 </section>
 
                 {/* 4. EDUCATION SECTION */}
-                <section id="education" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
+                <section id="education" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -347,7 +351,7 @@ function App() {
                 </section>
 
                 {/* 5. COMMUNITY & HACKATHONS SECTION */}
-                <section id="community" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
+                <section id="community" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -362,7 +366,7 @@ function App() {
                 </section>
 
                 {/* 6. SKILLS SECTION */}
-                <section id="skills" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
+                <section id="skills" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -377,7 +381,7 @@ function App() {
                 </section>
 
                 {/* 7. CERTIFICATIONS SECTION */}
-                <section id="certifications" className="py-20 border-t border-zinc-900 select-text scroll-mt-24">
+                <section id="certifications" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
@@ -394,7 +398,7 @@ function App() {
                 {/* 8. CONTACT SECTION */}
                 <section
                   id="contact"
-                  className="py-20 border-t border-zinc-900 flex flex-col justify-center items-center select-text text-center scroll-mt-24"
+                  className="py-12 md:py-20 border-t border-zinc-900 flex flex-col justify-center items-center select-text text-center scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]"
                 >
                   <ScrollReveal delay={0.05}>
                     <div className="mb-8">
@@ -453,7 +457,7 @@ function App() {
                 </section>
 
                 {/* 9. OPTIONAL COLLAPSIBLE DESIGN LAB */}
-                <section id="design-lab" className="py-16 border-t border-zinc-900 select-text pb-28 scroll-mt-24">
+                <section id="design-lab" className="py-12 md:py-16 border-t border-zinc-900 select-text pb-[max(4rem,env(safe-area-inset-bottom,0px))] md:pb-28 scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <DesignLabSection />
                 </section>
               </main>

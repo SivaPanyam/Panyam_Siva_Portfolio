@@ -154,84 +154,89 @@ export default function ArchitectureVisualizer({ nodes, connections, themeColor 
   };
 
   return (
-    <div className="w-full flex flex-col gap-6 font-mono select-none">
-      <div className="relative w-full aspect-[2/1] min-h-[300px] border border-zinc-900 rounded-xl bg-zinc-950/80 overflow-hidden shadow-2xl backdrop-blur-md">
-        <div className="absolute inset-0 neural-grid-lines pointer-events-none" />
+    <div className="w-full flex flex-col gap-4 font-mono select-none min-w-0">
+      <div className="w-full overflow-x-auto custom-scrollbar touch-pan-x touch-pan-y border border-zinc-900 rounded-xl bg-zinc-950/80 shadow-2xl backdrop-blur-md">
+        <div className="relative w-full min-w-[640px] md:min-w-0 aspect-[2/1] min-h-[300px] overflow-hidden">
+          <div className="absolute inset-0 neural-grid-lines pointer-events-none" />
 
-        <svg viewBox="0 0 800 400" className="absolute inset-0 w-full h-full z-10">
-          <defs>
-            <linearGradient id="glowGradient-amber" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.2" />
-              <stop offset="50%" stopColor="#fbbf24" stopOpacity="1" />
-              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.2" />
-            </linearGradient>
-            <linearGradient id="glowGradient-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.2" />
-              <stop offset="50%" stopColor="#34d399" stopOpacity="1" />
-              <stop offset="100%" stopColor="#10b981" stopOpacity="0.2" />
-            </linearGradient>
-            <linearGradient id="glowGradient-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.2" />
-              <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.2" />
-            </linearGradient>
-            <linearGradient id="glowGradient-violet" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.2" />
-              <stop offset="50%" stopColor="#a78bfa" stopOpacity="1" />
-              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.2" />
-            </linearGradient>
-            <linearGradient id="glowGradient-rose" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.2" />
-              <stop offset="50%" stopColor="#fb7185" stopOpacity="1" />
-              <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.2" />
-            </linearGradient>
-          </defs>
+          <svg viewBox="0 0 800 400" className="absolute inset-0 w-full h-full z-10">
+            <defs>
+              <linearGradient id="glowGradient-amber" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.2" />
+                <stop offset="50%" stopColor="#fbbf24" stopOpacity="1" />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.2" />
+              </linearGradient>
+              <linearGradient id="glowGradient-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.2" />
+                <stop offset="50%" stopColor="#34d399" stopOpacity="1" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0.2" />
+              </linearGradient>
+              <linearGradient id="glowGradient-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.2" />
+                <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
+                <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.2" />
+              </linearGradient>
+              <linearGradient id="glowGradient-violet" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.2" />
+                <stop offset="50%" stopColor="#a78bfa" stopOpacity="1" />
+                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.2" />
+              </linearGradient>
+              <linearGradient id="glowGradient-rose" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.2" />
+                <stop offset="50%" stopColor="#fb7185" stopOpacity="1" />
+                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
 
-          {connections.map((c, i) => renderConnection(c, i))}
-        </svg>
+            {connections.map((c, i) => renderConnection(c, i))}
+          </svg>
 
-        <div className="absolute inset-0 z-20 pointer-events-none">
-          {nodes.map((node) => {
-            const Icon = iconMap[node.type] || HelpCircle;
-            const isSelected = selectedNode?.id === node.id;
+          <div className="absolute inset-0 z-20 pointer-events-none">
+            {nodes.map((node) => {
+              const Icon = iconMap[node.type] || HelpCircle;
+              const isSelected = selectedNode?.id === node.id;
 
-            return (
-              <motion.button
-                key={node.id}
-                type="button"
-                onClick={() => setSelectedNode(node)}
-                className={`absolute pointer-events-auto flex items-center justify-center p-2.5 rounded-lg border bg-black/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-200 ${
-                  isSelected
-                    ? `${theme.selectedNode} shadow-[0_0_20px_rgba(255,255,255,0.08)]`
-                    : 'border-zinc-800 hover:border-zinc-500 shadow-md'
-                }`}
-                style={{
-                  left: `${node.x}%`,
-                  top: `${node.y}%`,
-                  transform: 'translate(-50%, -50%)'
-                }}
-                whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-              >
-                <div className="flex flex-col items-center gap-1">
-                  <Icon className={`w-4 h-4 ${isSelected ? theme.text : 'text-zinc-300'}`} />
-                  <span
-                    className={`text-xs font-semibold tracking-tight px-1.5 py-0.5 rounded ${
-                      isSelected ? `${theme.bg} ${theme.text}` : 'text-zinc-300'
-                    }`}
-                  >
-                    {node.label}
-                  </span>
-                </div>
-              </motion.button>
-            );
-          })}
+              return (
+                <motion.button
+                  key={node.id}
+                  type="button"
+                  onClick={() => setSelectedNode(node)}
+                  className={`absolute pointer-events-auto min-h-[44px] min-w-[44px] max-w-[140px] flex items-center justify-center p-2.5 rounded-lg border bg-black/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-200 ${
+                    isSelected
+                      ? `${theme.selectedNode} shadow-[0_0_20px_rgba(255,255,255,0.08)]`
+                      : 'border-zinc-800 hover:border-zinc-500 shadow-md'
+                  }`}
+                  style={{
+                    left: `${node.x}%`,
+                    top: `${node.y}%`,
+                    transform: 'translate(-50%, -50%)'
+                  }}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                >
+                  <div className="flex flex-col items-center gap-1 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${isSelected ? theme.text : 'text-zinc-300'}`} />
+                    <span
+                      className={`text-xs font-semibold tracking-tight px-1.5 py-0.5 rounded break-words text-center leading-tight ${
+                        isSelected ? `${theme.bg} ${theme.text}` : 'text-zinc-300'
+                      }`}
+                    >
+                      {node.label}
+                    </span>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
         </div>
+      </div>
 
-        <div className="absolute bottom-3 right-4 z-20 text-xs text-zinc-300 select-none flex items-center gap-1.5 bg-black/85 border border-zinc-800 rounded px-2.5 py-1">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300 select-none bg-black/85 border border-zinc-800 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           <span>Click any node to inspect component details</span>
         </div>
+        <span className="md:hidden text-zinc-400 font-semibold">Swipe diagram →</span>
       </div>
 
       <div className="min-h-[110px]">
@@ -245,20 +250,20 @@ export default function ArchitectureVisualizer({ nodes, connections, themeColor 
               transition={{ duration: 0.2 }}
               className={`p-5 rounded-xl border ${theme.bg} ${theme.border} backdrop-blur-md relative`}
             >
-              <div className="flex justify-between items-start gap-4 mb-2">
-                <div>
-                  <div className="flex items-center gap-2">
+              <div className="flex flex-wrap justify-between items-start gap-4 mb-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className={`text-xs uppercase tracking-widest px-2 py-0.5 bg-black border border-zinc-800 rounded font-bold ${theme.text}`}>
                       {selectedNode.type}
                     </span>
-                    <h4 className="text-sm font-bold text-white uppercase">{selectedNode.label}</h4>
+                    <h4 className="text-sm font-bold text-white uppercase break-words">{selectedNode.label}</h4>
                   </div>
                   <span className="text-xs text-zinc-400">{nodeTypeLabels[selectedNode.type]}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedNode(null)}
-                  className="text-zinc-300 hover:text-white text-xs cursor-pointer px-2.5 py-1.5 bg-black/60 hover:bg-black border border-zinc-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="min-h-[44px] sm:min-h-[32px] text-zinc-300 hover:text-white text-xs cursor-pointer px-3 sm:px-2.5 py-1.5 bg-black/60 hover:bg-black border border-zinc-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
                 >
                   Clear Selection
                 </button>
@@ -269,12 +274,12 @@ export default function ArchitectureVisualizer({ nodes, connections, themeColor 
                   <div className="text-xs text-zinc-400 uppercase">Component Role</div>
                   <div className="text-zinc-200 font-sans flex items-center gap-1.5">
                     <CornerDownRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                    {nodeTechExamples[selectedNode.type]}
+                    <span>{nodeTechExamples[selectedNode.type]}</span>
                   </div>
                 </div>
                 <div className="space-y-1">
                   <div className="text-xs text-zinc-400 uppercase">Layout Coordinates</div>
-                  <div className="text-zinc-300 font-mono text-xs">
+                  <div className="text-zinc-300 font-mono text-xs break-words">
                     X: {selectedNode.x}% / Y: {selectedNode.y}% | ID: <span className="text-white font-bold">{selectedNode.id}</span>
                   </div>
                 </div>
@@ -286,7 +291,7 @@ export default function ArchitectureVisualizer({ nodes, connections, themeColor 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="h-[110px] flex flex-col items-center justify-center border border-zinc-900 border-dashed rounded-xl bg-zinc-950/20 text-center px-4"
+              className="min-h-[110px] py-4 flex flex-col items-center justify-center border border-zinc-900 border-dashed rounded-xl bg-zinc-950/20 text-center px-4"
             >
               <HelpCircle className="w-5 h-5 text-zinc-400 mb-2" />
               <span className="text-xs text-zinc-400">Select a node in the diagram to inspect its responsibilities.</span>

@@ -13,16 +13,16 @@ export default function EducationSection() {
           refraction={false}
           borderRadius={16}
           className="border border-zinc-800"
-          contentClassName="p-6 md:p-8 flex flex-col md:flex-row justify-between gap-6"
+          contentClassName="p-4 sm:p-6 md:p-8 flex flex-col md:flex-row justify-between gap-6 min-w-0"
         >
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-cyan-400">
+          <div className="space-y-3 min-w-0">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-cyan-400 shrink-0">
                 <GraduationCap className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div>
-                <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">{edu.degree}</h3>
-                <p className="text-sm text-zinc-300 font-sans">{edu.institution}</p>
+              <div className="min-w-0">
+                <h3 className="text-lg md:text-xl font-bold text-white tracking-tight break-words">{edu.degree}</h3>
+                <p className="text-sm text-zinc-300 font-sans break-words">{edu.institution}</p>
               </div>
             </div>
 

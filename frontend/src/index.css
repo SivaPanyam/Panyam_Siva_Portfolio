@@ -21,41 +21,62 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-#root {
-  width: 100%;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  background-color: transparent;
+@layer base {
+  html {
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: #05060a;
+    color: #f4f4f5;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--sans);
+    color: var(--text-h);
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  .counter {
+    font-family: var(--mono);
+    display: inline-flex;
+    border-radius: 4px;
+    color: var(--text-h);
+  }
+
+  code {
+    font-size: 15px;
+    line-height: 135%;
+    padding: 4px 8px;
+    background: var(--code-bg);
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
-body {
-  margin: 0;
-  background-color: #05060a;
-  color: #f4f4f5;
-  overflow-x: hidden;
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--sans);
-  color: var(--text-h);
-  letter-spacing: -0.02em;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* 3D Perspective and Card Parallax Utilities */
