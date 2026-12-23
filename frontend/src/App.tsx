@@ -4,7 +4,6 @@ import { useUIStore } from './store/uiStore';
 import { transitions } from './utils/motion';
 import BootSequence from './components/BootSequence';
 import DockNavbar from './components/DockNavbar';
-import SystemTelemetryInspector from './components/SystemTelemetryInspector';
 import {
   ChevronRight,
   Terminal as TermIcon,
@@ -131,12 +130,6 @@ function App() {
               {isDevModeActive && <DevOverlayWidgets />}
 
               <DockNavbar />
-
-              {!isMobile && (
-                <div className="hidden lg:block">
-                  <SystemTelemetryInspector />
-                </div>
-              )}
 
               <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-[calc(4.75rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] relative z-10">
                 {/* 1. HERO SECTION */}
