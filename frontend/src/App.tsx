@@ -25,7 +25,6 @@ import ExperienceTimeline from './components/ExperienceTimeline';
 import EducationSection from './components/EducationSection';
 import CommunitySection from './components/CommunitySection';
 import CertificationsShowcase from './components/CertificationsShowcase';
-import DesignLabSection from './components/DesignLabSection';
 import Silk from './components/backgrounds/Silk';
 import HalftoneReveal from './components/animations/HalftoneReveal';
 import SplitFlapText from './components/animations/SplitFlapText';
@@ -398,7 +397,7 @@ function App() {
                 {/* 8. CONTACT SECTION */}
                 <section
                   id="contact"
-                  className="py-12 md:py-20 border-t border-zinc-900 flex flex-col justify-center items-center select-text text-center scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]"
+                  className="py-12 md:py-20 pb-[max(5rem,env(safe-area-inset-bottom,0px))] md:pb-28 border-t border-zinc-900 flex flex-col justify-center items-center select-text text-center scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]"
                 >
                   <ScrollReveal delay={0.05}>
                     <div className="mb-8">
@@ -454,11 +453,6 @@ function App() {
                       </div>
                     </div>
                   </ScrollReveal>
-                </section>
-
-                {/* 9. OPTIONAL COLLAPSIBLE DESIGN LAB */}
-                <section id="design-lab" className="py-12 md:py-16 border-t border-zinc-900 select-text pb-[max(4rem,env(safe-area-inset-bottom,0px))] md:pb-28 scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
-                  <DesignLabSection />
                 </section>
               </main>
 
