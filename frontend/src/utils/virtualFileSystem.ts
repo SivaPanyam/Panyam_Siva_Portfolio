@@ -25,12 +25,12 @@ export const virtualFileSystem: VFSNode = {
       permissions: '-rw-r--r--',
       content: `# SIVA PANYAM // AI & Software Engineering
 Location: Bengaluru, Karnataka, India
-Current Role: Software Trainee Engineer at XCEL Corp (Sep 2026 - Present)
+Former Role: Software Trainee Engineer at XCEL Corp (Aug 18, 2026 – Nov 26, 2026)
 Internship: AI & Machine Learning Intern at Edunet Foundation – AICTE & IBM SkillsBuild (Jan 2026 - Feb 2026)
 Education: B.E. in Computer Science and Engineering, T. John Institute of Technology (2023 - 2027 Expected, 8.78 / 10 CGPA)
 
 Engineering Highlights:
-- XCEL Corp: REST API integrations, JSON contract validation, root-cause defect debugging, and regression testing.
+- XCEL Corp (Completed, Aug 18, 2026 – Nov 26, 2026): REST API integrations, JSON contract validation, root-cause defect debugging, and regression testing.
 - IBM SkillsBuild & AICTE: Built Study Buddy using React 19, Vite, Supabase PostgreSQL, and Gemini API.
 - AgentBench Lite: Improved completion from 15/31 to 18/31 tasks in a deterministic MockModel benchmark with bounded retries.
 - Mastra Sentinel: Built log ingestion, incident creation, live dashboard updates, and Qdrant runbook retrieval (no auto-execution).
@@ -261,7 +261,7 @@ Result:
       permissions: '-rwxr-xr-x',
       content: `#!/usr/bin/env bash
 echo "CONTACT // SIVA PANYAM"
-echo "Role: Software Trainee Engineer @ XCEL Corp | Open to AI & Software Engineering Internships"
+echo "Former Role: Software Trainee Engineer at XCEL Corp (Aug 18, 2026 – Nov 26, 2026) | Open to AI & Software Engineering Internships"
 echo "Portfolio: https://panyam-siva-portfolio.vercel.app"
 echo "Email: sivapanyam1@gmail.com"
 echo "GitHub: https://github.com/SivaPanyam"

@@ -137,7 +137,7 @@ export default function SkillsSection() {
                 >
                 <div className="min-w-0">
                   <div className="flex flex-wrap justify-between items-start gap-2 mb-5">
-                    <div className="p-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl shrink-0">
+                    <div className="p-2.5 bg-zinc-900/90 border border-zinc-700/80 rounded-xl shrink-0">
                       <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
                     </div>
                     <span className={`text-xs font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border font-semibold ${style.badge}`}>
@@ -151,11 +151,11 @@ export default function SkillsSection() {
 
                   <div className="space-y-4 min-w-0">
                     {cat.skills.map((skill, idx) => (
-                      <div key={idx} className="p-3 rounded-xl border border-zinc-900 bg-zinc-950/80 space-y-1.5 min-w-0">
+                      <div key={idx} className="p-3 rounded-xl border border-zinc-800/80 bg-zinc-900/90 space-y-1.5 min-w-0">
                         <div className="font-mono text-xs font-bold text-white break-words">{skill.name}</div>
                         <p className="font-sans text-xs text-zinc-300 leading-relaxed break-words">{skill.projectContext}</p>
                         {skill.testSetup && (
-                          <div className="text-xs text-zinc-400 font-mono flex items-start gap-1.5 pt-1 min-w-0">
+                          <div className="text-xs text-zinc-300 font-mono flex items-start gap-1.5 pt-1 min-w-0">
                             <ChevronRight className="w-3.5 h-3.5 shrink-0 text-zinc-400 mt-0.5" aria-hidden="true" />
                             <span className="break-words min-w-0">{skill.testSetup}</span>
                           </div>

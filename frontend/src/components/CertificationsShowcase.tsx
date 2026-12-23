@@ -76,19 +76,19 @@ export default function CertificationsShowcase() {
             >
             <div className="min-w-0">
               {/* Header */}
-              <div className="flex flex-col min-[420px]:flex-row justify-between items-start gap-3 mb-3 border-b border-zinc-900 pb-3 min-w-0">
+              <div className="flex flex-col min-[420px]:flex-row justify-between items-start gap-3 mb-3 border-b border-zinc-800/80 pb-3 min-w-0">
                 <div className="text-left font-mono space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300 font-bold uppercase tracking-wide">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-200 font-bold uppercase tracking-wide">
                     <Award className={`w-3.5 h-3.5 shrink-0 ${style.text}`} aria-hidden="true" />
                     <span>{cert.issuer}</span>
                     <span className="text-zinc-500">•</span>
-                    <span className="text-zinc-400">{cert.date}</span>
+                    <span className="text-zinc-300">{cert.date}</span>
                   </div>
                   <h3 className="font-bold text-white text-sm md:text-base tracking-tight leading-snug break-words">
                     {cert.name}
                   </h3>
                   {cert.issuerDetail && (
-                    <p className="text-xs font-sans text-zinc-400 break-words">{cert.issuerDetail}</p>
+                    <p className="text-xs font-sans text-zinc-300 break-words">{cert.issuerDetail}</p>
                   )}
                 </div>
 
@@ -110,22 +110,22 @@ export default function CertificationsShowcase() {
 
               {/* Verified Course Metadata (NPTEL Roll No / Course Code / Duration / Score) */}
               {(cert.duration || cert.score || cert.referenceCode) && (
-                <dl className="grid grid-cols-1 gap-1.5 mb-4 p-3 rounded-xl border border-zinc-900 bg-zinc-950/80 text-xs font-mono min-w-0">
+                <dl className="grid grid-cols-1 gap-1.5 mb-4 p-3 rounded-xl border border-zinc-800/80 bg-zinc-900/90 text-xs font-mono min-w-0">
                   {cert.duration && (
                     <div className="flex flex-wrap justify-between gap-2 min-w-0">
-                      <dt className="text-zinc-400">Coursework:</dt>
+                      <dt className="text-zinc-300">Coursework:</dt>
                       <dd className="text-zinc-200 break-words">{cert.duration}</dd>
                     </div>
                   )}
                   {cert.score && (
                     <div className="flex flex-wrap justify-between gap-2 min-w-0">
-                      <dt className="text-zinc-400">Score:</dt>
+                      <dt className="text-zinc-300">Score:</dt>
                       <dd className={`font-bold break-words ${style.text}`}>{cert.score}</dd>
                     </div>
                   )}
                   {cert.referenceCode && (
                     <div className="flex flex-wrap justify-between gap-2 min-w-0">
-                      <dt className="text-zinc-400">{cert.referenceLabel || 'Code'}:</dt>
+                      <dt className="text-zinc-300">{cert.referenceLabel || 'Code'}:</dt>
                       <dd className="text-white font-bold select-all break-all sm:break-normal min-w-0">{cert.referenceCode}</dd>
                     </div>
                   )}
@@ -137,7 +137,7 @@ export default function CertificationsShowcase() {
                 {cert.skillsExposure.map((skill) => (
                   <span
                     key={skill}
-                    className="px-2.5 py-0.5 rounded bg-zinc-950/90 border border-zinc-800 text-zinc-300"
+                    className="px-2.5 py-0.5 rounded bg-zinc-900/90 border border-zinc-700/80 text-zinc-200"
                   >
                     {skill}
                   </span>

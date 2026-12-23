@@ -105,6 +105,8 @@ describe('Portfolio App', () => {
     // Experience: verified only, no FutureTech Labs
     const expSection = document.getElementById('experience')!;
     expect(within(expSection).getByText(/XCEL Corp/i)).toBeInTheDocument();
+    expect(within(expSection).getByText(/Aug 18, 2026 – Nov 26, 2026/i)).toBeInTheDocument();
+    expect(expSection.textContent).not.toMatch(/Sep 2026 – Present/i);
     expect(within(expSection).getByText(/Edunet Foundation – AICTE & IBM SkillsBuild/i)).toBeInTheDocument();
     expect(expSection.textContent).not.toMatch(/FutureTech Labs/i);
     expect(expSection.textContent).not.toMatch(/Design Internship/i);

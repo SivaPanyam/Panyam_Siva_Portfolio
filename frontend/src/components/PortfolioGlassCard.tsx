@@ -34,8 +34,8 @@ export function PortfolioGlassCard({
   const radiusClass = radiusClassMap[borderRadius];
   const cardVariantClass =
     variant === 'heavy' ? 'portfolio-glass-card portfolio-glass-card--heavy' : 'portfolio-glass-card';
-  const surfaceBgClass =
-    variant === 'heavy' ? 'bg-zinc-950/88' : refraction ? 'bg-zinc-950/55' : 'bg-zinc-950/72';
+  const surfaceBackgroundOpacity =
+    variant === 'heavy' ? 0.90 : refraction ? 0.68 : 0.78;
 
   return (
     <Tag
@@ -55,10 +55,10 @@ export function PortfolioGlassCard({
         blur={12}
         brightness={35}
         opacity={0.92}
-        backgroundOpacity={0.12}
+        backgroundOpacity={surfaceBackgroundOpacity}
         saturation={1.15}
         mixBlendMode="normal"
-        className={surfaceBgClass}
+        className=""
         contentClassName={contentClassName}
       >
         {children}

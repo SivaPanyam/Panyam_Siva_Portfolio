@@ -245,7 +245,7 @@ PING ${host} (127.0.0.1): 56 data bytes
       return `
 PROFILE // SIVA PANYAM
 ===================================================
-ROLE: Software Trainee Engineer @ XCEL Corp
+FORMER ROLE: Software Trainee Engineer @ XCEL Corp (Aug 18, 2026 – Nov 26, 2026, Completed)
 LOCATION: Bengaluru, India
 SUMMARY: I build and test Python APIs, full-stack apps, and LLM agent workflows.
 OPEN TO: AI and software engineering internships.
@@ -270,7 +270,7 @@ SUMMARY:
 Software Trainee Engineer in Bengaluru building and testing Python APIs, full-stack apps, and LLM agent workflows. Open to AI and software engineering internships.
 
 EXPERIENCE:
-* Software Trainee Engineer @ XCEL Corp (Sep 2026 – Present, Bengaluru)
+* Software Trainee Engineer @ XCEL Corp (Aug 18, 2026 – Nov 26, 2026, Bengaluru — Completed)
   - Enterprise REST API integrations, JSON payload validation, root-cause debugging, and regression testing.
 * AI & Machine Learning Intern @ Edunet Foundation – AICTE & IBM SkillsBuild (Jan 2026 – Feb 2026)
   - Shipped Study Buddy using React 19, Vite, Supabase PostgreSQL, and Gemini API.
@@ -420,7 +420,7 @@ Open to AI and software engineering internships.
         return `
 [RECRUITER QUICK SUMMARY]
   Candidate: Siva Panyam (B.E. CSE, T. John Institute of Technology, 8.78 / 10 CGPA)
-  Current Role: Software Trainee Engineer @ XCEL Corp (Sep 2026 – Present)
+  Former Role: Software Trainee Engineer @ XCEL Corp (Aug 18, 2026 – Nov 26, 2026, Completed)
   Location: Bengaluru, India | Open to AI and software engineering internships
   Email: sivapanyam1@gmail.com
 

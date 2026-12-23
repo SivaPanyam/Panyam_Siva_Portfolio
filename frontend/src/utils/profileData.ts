@@ -213,7 +213,7 @@ export const experienceTimeline: ExperienceItem[] = [
     role: 'Software Trainee Engineer',
     company: 'XCEL Corp',
     location: 'Bengaluru, India',
-    period: 'Sep 2026 – Present',
+    period: 'Aug 18, 2026 – Nov 26, 2026',
     category: 'professional',
     themeColor: 'cyan',
     glowColor: '#06b6d4',
@@ -225,7 +225,7 @@ export const experienceTimeline: ExperienceItem[] = [
     technicalExposure: ['Python', 'FastAPI', 'REST APIs', 'PostgreSQL', 'Docker', 'Regression Testing', 'Debugging'],
     metrics: [
       { label: 'Focus', value: 'REST APIs & Debugging' },
-      { label: 'Status', value: 'Active' }
+      { label: 'Status', value: 'Completed' }
     ]
   },
   {

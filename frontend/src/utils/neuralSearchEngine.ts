@@ -30,9 +30,9 @@ export const KNOWLEDGE_INDEX: KnowledgeDocument[] = [
     title: 'Biography & Engineering Identity',
     tags: ['who', 'about', 'bio', 'profile', 'background', 'intro', 'siva', 'panyam', 'engineer', 'ai', 'xcel', 'ibm', 'education'],
     content:
-      'Siva Panyam is a Software Trainee Engineer in Bengaluru at XCEL Corp, building and testing Python APIs, full-stack apps, and LLM agent workflows. Previously AI & Machine Learning Intern at Edunet Foundation – AICTE & IBM SkillsBuild. B.E. in Computer Science and Engineering at T. John Institute of Technology (8.78 / 10 CGPA).',
+      'Siva Panyam is an AI & Software Engineering student in Bengaluru and former Software Trainee Engineer at XCEL Corp (Aug 18, 2026 – Nov 26, 2026, completed), building and testing Python APIs, full-stack apps, and LLM agent workflows. Previously AI & Machine Learning Intern at Edunet Foundation – AICTE & IBM SkillsBuild. B.E. in Computer Science and Engineering at T. John Institute of Technology (8.78 / 10 CGPA).',
     directAnswer:
-      'Profile: **Siva Panyam** (AI & Software Engineering)\n\n• **Current Role**: Software Trainee Engineer at **XCEL Corp** (Sep 2026 – Present, Bengaluru)\n• **Internship**: AI & Machine Learning Intern at **Edunet Foundation – AICTE & IBM SkillsBuild** (Jan 2026 – Feb 2026)\n• **Education**: B.E. in Computer Science and Engineering at **T. John Institute of Technology** (2023 – 2027 Expected, 8.78 / 10 CGPA)\n• **Availability**: Open to AI and software engineering internships.',
+      'Profile: **Siva Panyam** (AI & Software Engineering)\n\n• **Former Role**: Software Trainee Engineer at **XCEL Corp** (Aug 18, 2026 – Nov 26, 2026, Bengaluru — Completed)\n• **Internship**: AI & Machine Learning Intern at **Edunet Foundation – AICTE & IBM SkillsBuild** (Jan 2026 – Feb 2026)\n• **Education**: B.E. in Computer Science and Engineering at **T. John Institute of Technology** (2023 – 2027 Expected, 8.78 / 10 CGPA)\n• **Availability**: Open to AI and software engineering internships.',
     vfsReference: 'VFS:~/bio.md'
   },
   {

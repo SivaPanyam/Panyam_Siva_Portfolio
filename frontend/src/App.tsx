@@ -96,7 +96,7 @@ function App() {
       >
         <div className="fixed inset-0 z-0 pointer-events-none">
           <Silk
-            speed={isMobile ? 1.8 : 3.2}
+            speed={isMobile ? 2.4 : 3.2}
             dpr={isMobile ? 1 : undefined}
             scale={1.15}
             color="#1d4ed8"
@@ -107,7 +107,7 @@ function App() {
             depth={0.75}
             glow={0.42}
             mouseInteraction={!isMobile}
-            clickRipple={!isMobile}
+            clickRipple={true}
             interactionStrength={0.65}
           />
         </div>
@@ -157,7 +157,7 @@ function App() {
                           className="inline-block w-1.5 h-1.5 rounded-full bg-[#f4f1ea] mr-2 align-middle"
                           aria-hidden="true"
                         />
-                        Bengaluru, India • Software Trainee Engineer @ XCEL Corp
+                        Bengaluru, India • AI &amp; Software Engineering
                       </p>
 
                       <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
@@ -183,7 +183,7 @@ function App() {
                         <TextType
                           texts={[
                             'AI & Software Engineering',
-                            'Software Trainee Engineer @ XCEL Corp',
+                            'Ex-Software Trainee Engineer @ XCEL Corp',
                             'Python APIs & LLM Agent Workflows',
                             'Full-Stack React & FastAPI Developer',
                           ]}
@@ -264,7 +264,7 @@ function App() {
                           revealRadius={160}
                           softness={0.6}
                           linger={1.2}
-                          wander={false}
+                          wander={isMobile}
                           clickBurst={true}
                           intro={true}
                           reducedMotion={false}
