@@ -41,7 +41,7 @@ export default function EducationSection() {
               {edu.focusAreas.map((area) => (
                 <span
                   key={area}
-                  className="px-2.5 py-1 text-xs font-mono rounded-md bg-white/[0.08] border border-white/15 text-zinc-100"
+                  className="px-2.5 py-1 text-xs font-mono rounded-lg bg-white/[0.08] border border-white/15 text-zinc-200"
                 >
                   {area}
                 </span>

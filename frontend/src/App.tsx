@@ -88,7 +88,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`bg-[#05060a] text-zinc-100 min-h-[100svh] relative font-mono overflow-x-hidden overflow-x-clip selection:bg-white selection:text-black transition-colors duration-700 theme-${activeTheme} ${
+        className={`bg-[#05060a] text-zinc-200 min-h-[100svh] relative font-mono overflow-x-hidden overflow-x-clip selection:bg-white selection:text-black transition-colors duration-700 theme-${activeTheme} ${
           isDevModeActive ? 'dev-mode-active' : ''
         }`}
       >
@@ -144,7 +144,7 @@ function App() {
                       transition={transitions.easeSnappy}
                       className="min-w-0 max-w-3xl space-y-4 sm:space-y-6 text-left"
                     >
-                      <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">
+                      <p className="text-xs font-mono tracking-normal text-zinc-300">
                         <span
                           className="inline-block w-1.5 h-1.5 rounded-full bg-[#f4f1ea] mr-2 align-middle"
                           aria-hidden="true"
@@ -182,7 +182,7 @@ function App() {
                           typingSpeed={55}
                           deletingSpeed={30}
                           pauseDuration={2200}
-                          className="block text-xl sm:text-2xl md:text-3xl font-bold text-[#e4e4e7] mt-3 min-h-[2.8em] sm:min-h-[1.5em] leading-snug break-words"
+                          className="block text-xl sm:text-2xl md:text-3xl font-bold text-zinc-200 mt-3 min-h-[2.8em] sm:min-h-[1.5em] leading-snug break-words"
                         />
                       </h1>
 
@@ -194,7 +194,7 @@ function App() {
                       <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                         <a
                           href="#projects"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <span>View projects</span>
                           <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -204,7 +204,7 @@ function App() {
                           href="/Panyam_Siva_Resume.pdf"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-white rounded-full font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <FileText className="w-4 h-4" aria-hidden="true" />
                           <span>View résumé (PDF)</span>
@@ -212,7 +212,7 @@ function App() {
 
                         <a
                           href="mailto:sivapanyam1@gmail.com"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold text-xs uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <Mail className="w-4 h-4" aria-hidden="true" />
                           <span>Email me</span>
@@ -221,7 +221,7 @@ function App() {
                         <button
                           type="button"
                           onClick={toggleTerminal}
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-3 border border-zinc-800 bg-zinc-950/60 hover:border-zinc-500 text-zinc-300 hover:text-white rounded-full font-semibold text-xs cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                         >
                           <TermIcon className="w-4 h-4 text-zinc-300" aria-hidden="true" />
                           <span>Open interactive shell (`)</span>
@@ -237,7 +237,7 @@ function App() {
                     >
                       <PortfolioGlassCard
                         refraction={!isMobile}
-                        borderRadius={20}
+                        borderRadius={16}
                         className="w-56 sm:w-72 lg:w-80 max-w-full mx-auto border border-zinc-700/70 shadow-[0_0_40px_-12px_rgba(244,241,234,0.18)]"
                         contentClassName="p-1.5"
                       >
@@ -260,7 +260,7 @@ function App() {
                           clickBurst={true}
                           intro={true}
                           reducedMotion={false}
-                          className="aspect-square rounded-[14px]"
+                          className="aspect-square rounded-xl"
                         />
                       </PortfolioGlassCard>
                     </motion.div>
@@ -271,10 +271,10 @@ function App() {
                 <section id="projects" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Featured Projects
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Benchmarks, Prototypes &amp; Interactive Systems
                       </p>
                     </div>
@@ -291,10 +291,10 @@ function App() {
                     </div>
 
                     <div className="mb-8 pt-8 border-t border-zinc-900/80">
-                      <h3 className="text-lg font-bold tracking-wider uppercase text-white mb-1">
+                      <h3 className="text-lg font-bold tracking-tight text-white mb-1">
                         More Projects
                       </h3>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Additional Engineering Builds &amp; Prototypes
                       </p>
                     </div>
@@ -316,10 +316,10 @@ function App() {
                 <section id="experience" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Experience
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Verified Roles &amp; Internships
                       </p>
                     </div>
@@ -331,10 +331,10 @@ function App() {
                 <section id="education" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Education
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Academic Background
                       </p>
                     </div>
@@ -346,10 +346,10 @@ function App() {
                 <section id="community" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Community &amp; Hackathons
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Developer Outreach &amp; Applied Prototyping
                       </p>
                     </div>
@@ -361,10 +361,10 @@ function App() {
                 <section id="skills" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Skills &amp; Project Context
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Capabilities Grounded in Built Systems
                       </p>
                     </div>
@@ -376,10 +376,10 @@ function App() {
                 <section id="certifications" className="py-12 md:py-20 border-t border-zinc-900 select-text scroll-mt-[calc(4.75rem+env(safe-area-inset-top,0px))]">
                   <ScrollReveal delay={0.05}>
                     <div className="mb-10">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Certifications &amp; Coursework
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         NPTEL (IIT) &amp; Cloud / AI Credentials
                       </p>
                     </div>
@@ -394,10 +394,10 @@ function App() {
                 >
                   <ScrollReveal delay={0.05}>
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold tracking-wider uppercase text-white mb-2">
+                      <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
                         Contact
                       </h2>
-                      <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                      <p className="text-xs font-mono text-zinc-400 tracking-normal">
                         Open to AI &amp; Software Engineering Internships
                       </p>
                     </div>
@@ -408,7 +408,7 @@ function App() {
                       <div className="flex flex-wrap justify-center gap-3 font-mono text-xs">
                         <a
                           href="mailto:sivapanyam1@gmail.com"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           <Mail className="w-4 h-4" aria-hidden="true" />
                           <span>Email me</span>
@@ -418,7 +418,7 @@ function App() {
                           href="/Panyam_Siva_Resume.pdf"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           <FileText className="w-4 h-4" aria-hidden="true" />
                           <span>View résumé (PDF)</span>
@@ -428,7 +428,7 @@ function App() {
                           href="https://github.com/SivaPanyam"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           <GitBranch className="w-4 h-4" aria-hidden="true" />
                           <span>GitHub</span>
@@ -438,7 +438,7 @@ function App() {
                           href="https://www.linkedin.com/in/siva-panyam-587268290/"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 border border-zinc-700 bg-zinc-950/80 hover:border-white text-zinc-200 hover:text-white rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
                           <span>LinkedIn</span>

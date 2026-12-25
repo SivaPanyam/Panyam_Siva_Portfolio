@@ -4,7 +4,7 @@ import GlassSurface from './GlassSurface';
 export interface PortfolioGlassCardProps {
   children: ReactNode;
   refraction?: boolean;
-  borderRadius?: 0 | 16 | 20;
+  borderRadius?: 0 | 16;
   variant?: 'default' | 'heavy';
   height?: 'auto' | '100%';
   as?: 'div' | 'article';
@@ -13,10 +13,9 @@ export interface PortfolioGlassCardProps {
   style?: CSSProperties;
 }
 
-const radiusClassMap: Record<0 | 16 | 20, string> = {
+const radiusClassMap: Record<0 | 16, string> = {
   0: 'rounded-none',
-  16: 'rounded-2xl',
-  20: 'rounded-[20px]'
+  16: 'rounded-2xl'
 };
 
 export function PortfolioGlassCard({

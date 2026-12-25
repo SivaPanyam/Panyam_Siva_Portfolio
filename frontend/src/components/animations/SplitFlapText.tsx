@@ -86,7 +86,7 @@ const CHARSETS: Record<string, string> = {
 };
 
 const styles = `
-.split-flap-text{gap:var(--split-flap-gap,6px);font-family:'SFMono-Regular','Roboto Mono','Cascadia Code','Liberation Mono',Menlo,monospace;font-size:var(--split-flap-font-size,clamp(1.5rem,6vw,3.25rem));font-weight:760;line-height:1;letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.split-flap-text{gap:var(--split-flap-gap,6px);font-family:var(--mono);font-size:var(--split-flap-font-size,clamp(1.5rem,6vw,3.25rem));font-weight:760;line-height:1;letter-spacing:.035em;font-variant-numeric:tabular-nums}
 .split-flap-text__tile{position:relative;flex:none;width:.78em;height:1.08em;overflow:hidden;border-radius:var(--split-flap-radius,8px);background:radial-gradient(circle at 50% 0%,rgba(244,241,234,.12),transparent 52%),linear-gradient(180deg,rgba(244,241,234,.08),rgba(18,15,23,.26));-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);box-shadow:0 1px 0 rgba(244,241,234,.12) inset,0 -1px 0 rgba(0,0,0,.22) inset,0 8px 24px -8px rgba(0,0,0,.45);perspective:10em;transform-style:preserve-3d;isolation:isolate;transition:box-shadow .18s ease,background .18s ease}
 .split-flap-text__tile.is-space{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .split-flap-text__tile.is-space::before,.split-flap-text__tile.is-space::after{opacity:0}

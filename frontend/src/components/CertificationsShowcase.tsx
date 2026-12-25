@@ -35,8 +35,8 @@ const themeStyles: Record<
   violet: {
     border: 'border-white/15 hover:border-white/25',
     glow: 'glow-violet',
-    badge: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
-    text: 'text-violet-300'
+    badge: 'bg-violet-500/10 text-cyan-300 border-violet-500/30',
+    text: 'text-cyan-300'
   },
   rose: {
     border: 'border-white/15 hover:border-white/25',
@@ -78,7 +78,7 @@ export default function CertificationsShowcase() {
               {/* Header */}
               <div className="flex flex-col min-[420px]:flex-row justify-between items-start gap-3 mb-3 border-b border-white/10 pb-3 min-w-0">
                 <div className="text-left font-mono space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-100 font-bold uppercase tracking-wide">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-200 font-bold uppercase tracking-wide">
                     <Award className={`w-3.5 h-3.5 shrink-0 ${style.text}`} aria-hidden="true" />
                     <span>{cert.issuer}</span>
                     <span className="text-zinc-400">•</span>
@@ -110,11 +110,11 @@ export default function CertificationsShowcase() {
 
               {/* Verified Course Metadata (NPTEL Roll No / Course Code / Duration / Score) */}
               {(cert.duration || cert.score || cert.referenceCode) && (
-                <dl className="grid grid-cols-1 gap-1.5 mb-4 p-3 rounded-xl border border-white/15 bg-white/[0.08] text-zinc-100 text-xs font-mono min-w-0">
+                <dl className="grid grid-cols-1 gap-1.5 mb-4 p-3 rounded-xl border border-white/15 bg-white/[0.08] text-zinc-200 text-xs font-mono min-w-0">
                   {cert.duration && (
                     <div className="flex flex-wrap justify-between gap-2 min-w-0">
                       <dt className="text-zinc-300">Coursework:</dt>
-                      <dd className="text-zinc-100 break-words">{cert.duration}</dd>
+                      <dd className="text-zinc-200 break-words">{cert.duration}</dd>
                     </div>
                   )}
                   {cert.score && (
@@ -126,7 +126,12 @@ export default function CertificationsShowcase() {
                   {cert.referenceCode && (
                     <div className="flex flex-wrap justify-between gap-2 min-w-0">
                       <dt className="text-zinc-300">{cert.referenceLabel || 'Code'}:</dt>
-                      <dd className="text-white font-bold select-all break-all sm:break-normal min-w-0">{cert.referenceCode}</dd>
+                      <dd
+                        className="text-white font-bold select-all break-all sm:break-normal min-w-0 tabular-nums tracking-wide"
+                        aria-label={`${cert.referenceLabel || 'Code'}: ${cert.referenceCode}`}
+                      >
+                        {cert.referenceCode}
+                      </dd>
                     </div>
                   )}
                 </dl>
@@ -137,7 +142,7 @@ export default function CertificationsShowcase() {
                 {cert.skillsExposure.map((skill) => (
                   <span
                     key={skill}
-                    className="px-2.5 py-0.5 rounded bg-white/[0.08] border border-white/15 text-zinc-100"
+                    className="px-2.5 py-0.5 rounded-lg bg-white/[0.08] border border-white/15 text-zinc-200"
                   >
                     {skill}
                   </span>
@@ -151,7 +156,7 @@ export default function CertificationsShowcase() {
                   href={cert.credentialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 bg-white text-black text-xs font-mono font-bold rounded-md hover:bg-zinc-200 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 bg-white text-black text-xs font-mono font-bold rounded-lg hover:bg-zinc-200 transition-colors"
                 >
                   <span>View Credential</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

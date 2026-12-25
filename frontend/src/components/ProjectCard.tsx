@@ -59,10 +59,10 @@ const themeStyles: Record<
     glow: 'glow-amber',
     badge: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
     iconRing: 'border-white/15',
-    resultBox: 'border-amber-400/25 bg-amber-500/[0.08] text-amber-100',
+    resultBox: 'border-amber-400/25 bg-amber-500/[0.08] text-amber-300',
     pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-amber-300',
-    text: 'text-amber-400',
+    text: 'text-amber-300',
     accent: '#f59e0b'
   },
   emerald: {
@@ -70,10 +70,10 @@ const themeStyles: Record<
     glow: 'glow-emerald',
     badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
     iconRing: 'border-white/15',
-    resultBox: 'border-emerald-400/25 bg-emerald-500/[0.08] text-emerald-100',
+    resultBox: 'border-emerald-400/25 bg-emerald-500/[0.08] text-emerald-300',
     pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-emerald-300',
-    text: 'text-emerald-400',
+    text: 'text-emerald-300',
     accent: '#10b981'
   },
   cyan: {
@@ -81,21 +81,21 @@ const themeStyles: Record<
     glow: 'glow-cyan',
     badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
     iconRing: 'border-white/15',
-    resultBox: 'border-cyan-400/25 bg-cyan-500/[0.08] text-cyan-100',
+    resultBox: 'border-cyan-400/25 bg-cyan-500/[0.08] text-cyan-300',
     pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-cyan-300',
-    text: 'text-cyan-400',
+    text: 'text-cyan-300',
     accent: '#06b6d4'
   },
   violet: {
     border: 'hover:border-violet-500/50',
     glow: 'glow-violet',
-    badge: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+    badge: 'bg-violet-500/10 text-cyan-300 border-violet-500/30',
     iconRing: 'border-white/15',
-    resultBox: 'border-violet-400/25 bg-violet-500/[0.08] text-violet-100',
+    resultBox: 'border-violet-400/25 bg-violet-500/[0.08] text-cyan-300',
     pillBg: 'bg-white/[0.08] border-white/15',
-    pillText: 'text-violet-300',
-    text: 'text-violet-400',
+    pillText: 'text-cyan-300',
+    text: 'text-cyan-300',
     accent: '#8b5cf6'
   },
   rose: {
@@ -103,10 +103,10 @@ const themeStyles: Record<
     glow: 'glow-rose',
     badge: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
     iconRing: 'border-white/15',
-    resultBox: 'border-rose-400/25 bg-rose-500/[0.08] text-rose-100',
+    resultBox: 'border-rose-400/25 bg-rose-500/[0.08] text-rose-300',
     pillBg: 'bg-white/[0.08] border-white/15',
     pillText: 'text-rose-300',
-    text: 'text-rose-400',
+    text: 'text-rose-300',
     accent: '#f43f5e'
   }
 };
@@ -119,7 +119,7 @@ function CaptionComparisonPreview() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-300 mb-2">
         <span className="font-semibold">Flickr8k BLEU-4</span>
-        <span className="text-violet-300 font-bold">17.47 → 22.17</span>
+        <span className="text-cyan-300 font-bold">17.47 → 22.17</span>
       </div>
       <svg viewBox="0 0 240 54" className="w-full h-12" role="img" aria-label="Bar chart comparing CNN-LSTM 17.47 to ViT 22.17">
         <text x="2" y="16" fill="#a1a1aa" fontSize="10" fontFamily="monospace">
@@ -248,13 +248,11 @@ export default function ProjectCard({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={disableTilt ? undefined : { rotateX, rotateY }}
-        className={`w-full group h-full relative min-w-0 ${
-          refraction ? 'rounded-[20px]' : 'rounded-2xl'
-        } border border-white/15 hover:border-white/25 preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
+        className={`w-full group h-full relative min-w-0 rounded-2xl border border-white/15 hover:border-white/25 preserve-3d transition-all duration-300 overflow-hidden ${style.border} ${style.glow}`}
       >
         <PortfolioGlassCard
           refraction={refraction}
-          borderRadius={refraction ? 20 : 16}
+          borderRadius={16}
           height="100%"
           className="h-full"
           contentClassName="p-4 sm:p-6 flex flex-col justify-between h-full min-w-0"
@@ -268,7 +266,7 @@ export default function ProjectCard({
 
             <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
               {project.runtimeNote && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/15 bg-white/[0.08] text-zinc-100 break-words">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-200 break-words">
                   {project.runtimeNote}
                 </span>
               )}
@@ -305,7 +303,7 @@ export default function ProjectCard({
             {project.techStack.slice(0, 4).map((tech, idx) => (
               <span
                 key={idx}
-                className={`px-2.5 py-1 text-xs font-mono font-semibold rounded border ${style.pillBg} ${style.pillText}`}
+                className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-lg border ${style.pillBg} ${style.pillText}`}
               >
                 {tech.name}
               </span>
@@ -328,7 +326,7 @@ export default function ProjectCard({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-100 hover:text-white hover:bg-white/[0.14] hover:border-white/30 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-200 hover:text-white hover:bg-white/[0.14] hover:border-white/30 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GitHub</span>
@@ -340,7 +338,7 @@ export default function ProjectCard({
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-100 hover:text-white hover:bg-white/[0.14] hover:border-white/30 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.08] text-zinc-200 hover:text-white hover:bg-white/[0.14] hover:border-white/30 text-xs font-mono font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Live demo</span>

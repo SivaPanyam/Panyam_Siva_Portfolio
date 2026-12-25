@@ -30,35 +30,35 @@ const themeStyles: Record<
     glow: 'glow-amber',
     badge: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
     dot: 'bg-amber-400',
-    text: 'text-amber-400'
+    text: 'text-amber-300'
   },
   emerald: {
     border: 'hover:border-emerald-500/40',
     glow: 'glow-emerald',
     badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
     dot: 'bg-emerald-400',
-    text: 'text-emerald-400'
+    text: 'text-emerald-300'
   },
   cyan: {
     border: 'hover:border-cyan-500/40',
     glow: 'glow-cyan',
     badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25',
     dot: 'bg-cyan-400',
-    text: 'text-cyan-400'
+    text: 'text-cyan-300'
   },
   violet: {
     border: 'hover:border-violet-500/40',
     glow: 'glow-violet',
-    badge: 'bg-violet-500/10 text-violet-300 border-violet-500/25',
+    badge: 'bg-violet-500/10 text-cyan-300 border-violet-500/25',
     dot: 'bg-violet-400',
-    text: 'text-violet-400'
+    text: 'text-cyan-300'
   },
   rose: {
     border: 'hover:border-rose-500/40',
     glow: 'glow-rose',
     badge: 'bg-rose-500/10 text-rose-300 border-rose-500/25',
     dot: 'bg-rose-400',
-    text: 'text-rose-400'
+    text: 'text-rose-300'
   }
 };
 
@@ -137,21 +137,21 @@ export default function SkillsSection() {
                 >
                 <div className="min-w-0">
                   <div className="flex flex-wrap justify-between items-start gap-2 mb-5">
-                    <div className="p-2.5 bg-white/[0.08] border border-white/15 text-zinc-100 rounded-xl shrink-0">
+                    <div className="p-2.5 bg-white/[0.08] border border-white/15 text-zinc-200 rounded-xl shrink-0">
                       <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
                     </div>
-                    <span className={`text-xs font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border font-semibold ${style.badge}`}>
+                    <span className={`text-xs font-mono tracking-normal px-2.5 py-0.5 rounded-full border font-semibold ${style.badge}`}>
                       {cat.subtitle}
                     </span>
                   </div>
 
-                  <h3 className="text-white text-sm font-bold uppercase tracking-wide mb-5 font-mono break-words">
+                  <h3 className="text-white text-sm font-bold tracking-tight mb-5 font-mono break-words">
                     {cat.title}
                   </h3>
 
                   <div className="space-y-4 min-w-0">
                     {cat.skills.map((skill, idx) => (
-                      <div key={idx} className="p-3 rounded-xl border border-white/15 bg-white/[0.08] text-zinc-100 space-y-1.5 min-w-0">
+                      <div key={idx} className="p-3 rounded-xl border border-white/15 bg-white/[0.08] text-zinc-200 space-y-1.5 min-w-0">
                         <div className="font-mono text-xs font-bold text-white break-words">{skill.name}</div>
                         <p className="font-sans text-xs text-zinc-200 leading-relaxed break-words">{skill.projectContext}</p>
                         {skill.testSetup && (

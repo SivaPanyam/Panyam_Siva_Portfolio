@@ -7,12 +7,12 @@ const themeStyles: Record<string, { border: string; badge: string; text: string 
   emerald: {
     border: 'hover:border-emerald-500/40',
     badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
-    text: 'text-emerald-400'
+    text: 'text-emerald-300'
   },
   cyan: {
     border: 'hover:border-cyan-500/40',
     badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
-    text: 'text-cyan-400'
+    text: 'text-cyan-300'
   }
 };
 
@@ -36,7 +36,7 @@ export default function CommunitySection() {
             <div className="min-w-0">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4 pb-3 border-b border-white/10 min-w-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-zinc-100 shrink-0">
+                  <div className="p-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-zinc-200 shrink-0">
                     <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -65,7 +65,7 @@ export default function CommunitySection() {
               {item.stack.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2.5 py-0.5 text-xs font-mono rounded bg-white/[0.08] border border-white/15 text-zinc-100"
+                  className="px-2.5 py-0.5 text-xs font-mono rounded-lg bg-white/[0.08] border border-white/15 text-zinc-200"
                 >
                   {tag}
                 </span>

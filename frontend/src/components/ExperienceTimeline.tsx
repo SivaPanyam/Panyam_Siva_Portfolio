@@ -28,7 +28,7 @@ const themeStyles: Record<
     bullet: 'bg-amber-500 border-amber-400/50',
     metricBorder: 'border-amber-400/25 bg-white/[0.08]',
     metricText: 'text-amber-300',
-    text: 'text-amber-400'
+    text: 'text-amber-300'
   },
   emerald: {
     border: 'border-white/15 hover:border-white/25',
@@ -37,7 +37,7 @@ const themeStyles: Record<
     bullet: 'bg-emerald-500 border-emerald-400/50',
     metricBorder: 'border-emerald-400/25 bg-white/[0.08]',
     metricText: 'text-emerald-300',
-    text: 'text-emerald-400'
+    text: 'text-emerald-300'
   },
   cyan: {
     border: 'border-white/15 hover:border-white/25',
@@ -46,16 +46,16 @@ const themeStyles: Record<
     bullet: 'bg-cyan-500 border-cyan-400/50',
     metricBorder: 'border-cyan-400/25 bg-white/[0.08]',
     metricText: 'text-cyan-300',
-    text: 'text-cyan-400'
+    text: 'text-cyan-300'
   },
   violet: {
     border: 'border-white/15 hover:border-white/25',
     glow: 'glow-violet',
-    badge: 'bg-violet-500/10 text-violet-300 border-violet-500/25',
+    badge: 'bg-violet-500/10 text-cyan-300 border-violet-500/25',
     bullet: 'bg-violet-500 border-violet-400/50',
     metricBorder: 'border-violet-400/25 bg-white/[0.08]',
-    metricText: 'text-violet-300',
-    text: 'text-violet-400'
+    metricText: 'text-cyan-300',
+    text: 'text-cyan-300'
   }
 };
 
@@ -106,12 +106,12 @@ export default function ExperienceTimeline() {
                   contentClassName="p-4 sm:p-6 flex flex-col justify-between min-w-0"
                 >
                   <div className="flex items-center gap-3.5 mb-4 border-b border-white/10 pb-3 min-w-0">
-                    <div className="p-2.5 bg-white/[0.08] border border-white/15 text-zinc-100 rounded-xl shrink-0">
+                    <div className="p-2.5 bg-white/[0.08] border border-white/15 text-zinc-200 rounded-xl shrink-0">
                       <Icon className={`w-5 h-5 ${style.text}`} aria-hidden="true" />
                     </div>
                     <div className="text-left font-mono min-w-0">
                       <h3 className="font-bold text-white text-sm md:text-base tracking-tight break-words">{item.role}</h3>
-                      <span className="text-xs text-zinc-100 font-semibold block mt-0.5 break-words">
+                      <span className="text-xs text-zinc-200 font-semibold block mt-0.5 break-words">
                         {item.company} • <span className="text-zinc-300 font-normal">{item.location}</span>
                       </span>
                     </div>
@@ -120,7 +120,7 @@ export default function ExperienceTimeline() {
                   <ul className="space-y-2.5 font-sans text-xs md:text-sm text-zinc-200 text-left leading-relaxed mb-5 min-w-0">
                     {item.highlights.map((highlight, hIdx) => (
                       <li key={hIdx} className="flex items-start gap-2.5 min-w-0">
-                        <div className="p-0.5 bg-white/[0.08] border border-white/15 rounded text-zinc-100 mt-1 shrink-0">
+                        <div className="p-0.5 bg-white/[0.08] border border-white/15 rounded-lg text-zinc-200 mt-1 shrink-0">
                           <ChevronRight className="w-3 h-3" aria-hidden="true" />
                         </div>
                         <span className="min-w-0 break-words">{highlight}</span>
@@ -146,7 +146,7 @@ export default function ExperienceTimeline() {
                     {item.technicalExposure.map((tech) => (
                       <span
                         key={tech}
-                        className="px-2.5 py-0.5 text-xs font-mono font-semibold rounded bg-white/[0.08] border border-white/15 text-zinc-100"
+                        className="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-lg bg-white/[0.08] border border-white/15 text-zinc-200"
                       >
                         {tech}
                       </span>

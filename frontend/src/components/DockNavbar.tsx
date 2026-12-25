@@ -100,7 +100,7 @@ const DockNavbar: React.FC = () => {
           <a
             href="#home"
             onClick={closeMobileMenu}
-            className="inline-flex items-center min-h-[44px] px-2 text-sm font-bold tracking-tight text-white hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md shrink-0 whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] px-2 text-sm font-bold tracking-tight text-white hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg shrink-0 whitespace-nowrap"
           >
             Panyam Siva
           </a>
@@ -118,7 +118,7 @@ const DockNavbar: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={item.ariaLabel}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-3 text-xs text-zinc-300 hover:text-white border border-transparent hover:border-zinc-800 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-3 text-xs text-zinc-300 hover:text-white border border-transparent hover:border-zinc-800 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
                     >
                       <FileText className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
                       <span>{item.label}</span>
@@ -131,7 +131,7 @@ const DockNavbar: React.FC = () => {
                     key={item.label}
                     href={item.href}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`inline-flex items-center min-h-[44px] px-2.5 sm:px-3 text-xs rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap ${
+                    className={`inline-flex items-center min-h-[44px] px-2.5 sm:px-3 text-xs rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap ${
                       isActive
                         ? 'bg-zinc-900 text-white border border-zinc-700 font-bold'
                         : 'text-zinc-300 hover:text-white border border-transparent hover:border-zinc-800'
@@ -150,7 +150,7 @@ const DockNavbar: React.FC = () => {
                 toggleTerminal();
               }}
               aria-label="Open developer shell"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-semibold text-emerald-300 border border-emerald-500/30 bg-emerald-950/20 hover:bg-emerald-500/15 hover:border-emerald-400 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-semibold text-emerald-300 border border-emerald-500/30 bg-emerald-950/20 hover:bg-emerald-500/15 hover:border-emerald-400 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 whitespace-nowrap shrink-0"
             >
               <TerminalIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Shell</span>
@@ -163,7 +163,7 @@ const DockNavbar: React.FC = () => {
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 text-zinc-200 hover:text-white border border-zinc-800 hover:border-zinc-600 bg-zinc-900/60 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
+              className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 text-zinc-200 hover:text-white border border-zinc-800 hover:border-zinc-600 bg-zinc-900/60 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
